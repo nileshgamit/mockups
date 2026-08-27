@@ -1,0 +1,863 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Edit IPE Screen - Complete Compliance & Legacy States</title>
+  <style>
+    * { box-sizing: border-box; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; }
+    body { background-color: #f1f5f9; padding: 24px; color: #1e293b; margin: 0; }
+    h1 { font-size: 18px; color: #0f172a; margin: 34px 0 14px 0; text-transform: uppercase; letter-spacing: 0.5px; }
+    h1:first-of-type { margin-top: 0; }
+
+    /* Top App Tabs */
+    .nav-tabs { display: flex; gap: 4px; margin-bottom: 0; }
+    .nav-tab { padding: 8px 16px; background: #cbd5e1; border-radius: 6px 6px 0 0; font-size: 13px; font-weight: 600; color: #475569; border: 1px solid #cbd5e1; border-bottom: none; cursor: pointer; }
+    .nav-tab.active { background: #0f3460; color: #ffffff; border-color: #0f3460; display: flex; align-items: center; gap: 8px; }
+    .nav-tab.active .close-btn { font-size: 11px; cursor: pointer; background: rgba(255,255,255,0.2); padding: 2px 5px; border-radius: 50%; }
+
+    /* Screen Card */
+    .screen-card { background: #ffffff; border: 1px solid #dbeafe; border-radius: 0 8px 8px 8px; box-shadow: 0 4px 12px rgba(0,0,0,0.05); margin-bottom: 40px; overflow: hidden; }
+    .card-header { background: #dbeafe; color: #1e3a8a; font-weight: 700; font-size: 14px; padding: 12px 20px; border-bottom: 1px solid #bfdbfe; display: flex; justify-content: space-between; align-items: center; }
+
+    /* Section Headers */
+    .section-title-bar { background: #f8fafc; padding: 11px 20px; border-top: 1px solid #e2e8f0; border-bottom: 1px solid #e2e8f0; display: flex; justify-content: space-between; align-items: center; }
+    .section-title { font-size: 12px; font-weight: 700; color: #0f172a; text-transform: uppercase; letter-spacing: 0.5px; }
+
+    /* Form Grids */
+    .form-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px 18px; padding: 20px; background: #ffffff; }
+    .form-group { display: flex; flex-direction: column; gap: 5px; }
+    .form-group.full-width { grid-column: span 4; }
+    .form-group.span-2 { grid-column: span 2; }
+    .form-group.span-3 { grid-column: span 3; }
+
+    label { font-size: 12px; font-weight: 700; color: #334155; }
+    label .req { color: #dc2626; }
+    label .sub { font-weight: normal; color: #64748b; font-size: 11px; }
+
+    input, select, textarea { padding: 8px 10px; border: 1px solid #cbd5e1; border-radius: 5px; font-size: 13px; background: #ffffff; color: #1e293b; outline: none; }
+    input:focus, select:focus, textarea:focus { border-color: #3b82f6; box-shadow: 0 0 0 2px rgba(59,130,246,0.15); }
+    input:disabled, select:disabled { background: #f1f5f9; color: #64748b; cursor: not-allowed; }
+
+    /* Badges & Buttons */
+    .badge { display: inline-flex; align-items: center; gap: 4px; padding: 4px 8px; border-radius: 9999px; font-size: 11px; font-weight: 700; white-space: nowrap; }
+    .badge-active { background: #dcfce7; color: #15803d; }
+    .badge-pending { background: #fef3c7; color: #b45309; }
+    .badge-expired { background: #fee2e2; color: #991b1b; }
+    .badge-disabled { background: #e2e8f0; color: #64748b; }
+
+    .btn { padding: 7px 14px; border-radius: 5px; font-size: 12px; font-weight: 600; cursor: pointer; border: none; transition: 0.15s ease; }
+    .btn-primary { background: #0f3460; color: #ffffff; }
+    .btn-secondary { background: #ffffff; border: 1px solid #cbd5e1; color: #334155; }
+    .btn-success { background: #15803d; color: #ffffff; }
+    .btn-danger { background: #fee2e2; color: #dc2626; border: 1px solid #fca5a5; }
+    .btn-warning { background: #fef3c7; color: #854d0e; border: 1px solid #fde68a; }
+    .btn-sm { padding: 4px 8px; font-size: 11px; }
+
+    /* Photos */
+    .photo-upload-group { display: flex; gap: 14px; align-items: center; }
+    .photo-slot { border: 2px dashed #cbd5e1; border-radius: 6px; width: 85px; height: 85px; display: flex; flex-direction: column; align-items: center; justify-content: center; background: #f8fafc; font-size: 11px; color: #64748b; cursor: pointer; text-align: center; }
+    .photo-slot.filled { border: 1px solid #cbd5e1; background: #e0f2fe; color: #0369a1; font-weight: bold; }
+
+    /* Active & Pending Contract Boxes */
+    .contract-highlight-box { border: 1px solid #bfdbfe; background: #eff6ff; border-radius: 8px; padding: 16px 20px; margin: 16px 20px; display: flex; justify-content: space-between; align-items: center; }
+    .contract-pending-box { border: 1px solid #fde68a; background: #fffbeb; border-radius: 8px; padding: 16px 20px; margin: 16px 20px; display: flex; justify-content: space-between; align-items: center; }
+    
+    /* Checklist Progress */
+    .checklist-progress { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin: 12px 20px; font-size: 12px; }
+    .check-item { background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 6px; padding: 8px 12px; display: flex; align-items: center; gap: 8px; }
+    .check-item.done { border-color: #bbf7d0; background: #f0fdf4; color: #15803d; font-weight: 600; }
+    .check-item.missing { border-color: #fde68a; background: #fffbeb; color: #b45309; }
+
+    /* Tables */
+    table { width: 100%; border-collapse: collapse; text-align: left; font-size: 12px; }
+    th { background: #f8fafc; color: #475569; font-weight: 700; padding: 9px 14px; border-bottom: 1px solid #cbd5e1; }
+    td { padding: 10px 14px; border-bottom: 1px solid #e2e8f0; vertical-align: middle; }
+    tr:hover { background-color: #f8fafc; }
+
+    .actor-tag { display: inline-block; padding: 2px 6px; border-radius: 4px; font-size: 10px; font-weight: 700; }
+    .actor-admin { background: #e0e7ff; color: #3730a3; }
+    .actor-ipe { background: #fef3c7; color: #92400e; }
+    .actor-system { background: #f1f5f9; color: #475569; }
+
+    .link-action { color: #0284c7; font-weight: 600; text-decoration: none; font-size: 11px; cursor: pointer; }
+    .link-action:hover { text-decoration: underline; }
+
+    /* Interactive Audit Modal */
+    .modal-overlay { position: fixed; inset: 0; background: rgba(0,0,0,0.6); display: none; align-items: center; justify-content: center; z-index: 200; }
+    .modal-box { background: #ffffff; border-radius: 8px; padding: 24px; width: 92%; max-width: 820px; max-height: 85vh; overflow-y: auto; box-shadow: 0 16px 40px rgba(0,0,0,0.3); }
+    .modal-header { display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid #e2e8f0; padding-bottom: 12px; margin-bottom: 16px; }
+
+    /* Disabled Legacy State */
+    .disabled-legal-container { padding: 35px 20px; text-align: center; background: #f8fafc; opacity: 0.7; user-select: none; }
+    .disabled-banner { max-width: 480px; margin: 0 auto; background: #ffffff; border: 1px solid #cbd5e1; padding: 18px; border-radius: 8px; }
+    
+     /* Verification Box */
+    .verification-checkbox-card { grid-column: span 4; background: #f0fdf4; border: 1px solid #bbf7d0; border-radius: 6px; padding: 12px 16px; display: flex; justify-content: space-between; align-items: center; }
+
+  </style>
+</head>
+<body>
+
+  <!-- ==================== STATE 1: EDIT IPE (ENABLE CONTRACTS = TRUE & ACTIVE) ==================== -->
+  <h1>1. Edit IPE Screen (Enable Contracts = TRUE — Active & Executed Contract)</h1>
+  
+  <div class="nav-tabs">
+    <div class="nav-tab">Cast Roles</div>
+    <div class="nav-tab">Cast Members</div>
+    <div class="nav-tab active">Edit IPE: VIXEN (ID: 8195) <span class="close-btn">✕</span></div>
+  </div>
+
+  <div class="screen-card">
+    <div class="card-header">
+      <div>
+        <span>Edit IPE Profile: <strong>VIXEN</strong> (Entertainer ID: 8195)</span>
+        <span style="font-size:11px; margin-left:10px; background:#1e3a8a; color:#bfdbfe; padding:2px 8px; border-radius:4px;">Contracts Enforced</span>
+      </div>
+      <div style="display:flex; gap:8px;">
+        <button class="btn btn-secondary btn-sm" onclick="scrollToSection('master-ledger-anchor-1')">📜 View Profile Change Ledger</button>
+        <button class="btn btn-primary btn-sm">Save Profile Changes</button>
+      </div>
+    </div>
+
+    <!-- SECTION 1: CORE IDENTITY & POS ACCESS -->
+    <div class="section-title-bar">
+      <div class="section-title">👤 Section 1: Core Identity & POS Access</div>
+      <span style="font-size:11px; color:#15803d; font-weight:bold;">Status Managed by Active Contract</span>
+    </div>
+
+    <div class="form-grid">
+      <div class="form-group">
+        <label>Club Location <span class="sub">(Single Venue Context)</span></label>
+        <input type="text" value="Hustler Club - NYC" disabled>
+      </div>
+      <div class="form-group">
+        <label>Entertainer ID <span class="sub">(Location Unique)</span></label>
+        <input type="text" value="8195">
+      </div>
+      <div class="form-group">
+        <label>Stage Name <span class="req">*</span></label>
+        <input type="text" value="VIXEN">
+      </div>
+      <div class="form-group">
+        <label>POS Performance Status</label>
+        <div><span class="badge badge-active">● ACTIVE CONTRACT</span></div>
+        <small style="color:#15803d; font-size:10px;">Eligible for shift check-in & performance</small>
+      </div>
+
+      <div class="form-group">
+        <label>POS Terminal PIN <span class="sub">(Optional Check-In PIN)</span></label>
+        <input type="password" value="8195">
+      </div>
+      <div class="form-group">
+        <label>Performance Shift Set</label>
+        <select>
+          <option selected>Lunch Hours (Day Shift)</option>
+          <option>Night Shift (Prime)</option>
+          <option>Late Night / Closing</option>
+        </select>
+      </div>
+
+      <!-- Door & DJ Photos -->
+      <div class="form-group span-2">
+        <label>Profile Photos <span class="sub">(Front Door Kiosk & DJ Booth)</span></label>
+        <div class="photo-upload-group">
+          <div class="photo-slot filled">✓ Door Photo</div>
+          <div class="photo-slot filled">✓ DJ Photo</div>
+          <small style="color:#64748b; font-size:11px;">Displayed on floor terminals and stage rotation displays.</small>
+        </div>
+      </div>
+    </div>
+
+    <!-- SECTION 2: LEGAL NAME & CONTACT DETAILS -->
+    <div class="section-title-bar">
+      <div class="section-title">📄 Section 2: Legal Identity & Contact Information</div>
+    </div>
+
+    <div class="form-grid">
+      <div class="form-group"><label>Legal First Name <span class="req">*</span></label><input type="text" value="KIMASA"></div>
+      <div class="form-group"><label>Middle Name</label><input type="text" placeholder="Middle Name"></div>
+      <div class="form-group"><label>Legal Last Name <span class="req">*</span></label><input type="text" value="TARLUE"></div>
+      <div class="form-group"><label>Date of Birth <span class="req">*</span></label><input type="date" value="1998-12-29"></div>
+
+      <div class="form-group">
+        <label>Cell Phone <span class="req">*</span></label>
+        <input type="tel" value="+1 (302) 244-9598">
+      </div>
+      <div class="form-group"><label>Other / Emergency Phone</label><input type="tel" placeholder="Optional Phone"></div>
+      <div class="form-group">
+        <label>Contact Privacy</label>
+        <label style="font-size:11px; font-weight:normal; margin-top:6px; display:flex; align-items:center; gap:5px;">
+          <input type="checkbox"> Do Not Call (Privacy Preference)
+        </label>
+      </div>
+      <div class="form-group"><label>Personal Email <span class="req">*</span></label><input type="email" value="kimuyasha@gmail.com"></div>
+
+      <div class="form-group span-2"><label>Residential Address</label><input type="text" value="123 Ocean Ave, Apt 4B"></div>
+      <div class="form-group"><label>City</label><input type="text" value="Brooklyn"></div>
+      <div class="form-group">
+        <div style="display:grid; grid-template-columns: 1fr 1fr; gap:8px;">
+          <div><label>State</label><input type="text" value="NY"></div>
+          <div><label>Zip</label><input type="text" value="11221"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- SECTION 3: GOVERNMENT ID & TAX CREDENTIALS -->
+    <div class="section-title-bar">
+      <div class="section-title">🪪 Section 3: Government Identification & Tax Information</div>
+    </div>
+
+    <div class="form-grid">
+      <div class="form-group">
+        <label>Driver's License / ID #</label>
+        <input type="text" value="T849201994">
+      </div>
+      <div class="form-group">
+        <label>ID State of Issuance</label>
+        <input type="text" value="NY">
+      </div>
+      <div class="form-group">
+        <label>License Expiration Date</label>
+        <input type="date" value="2028-09-15">
+      </div>
+      <div class="form-group">
+        <label>SSN / Tax ID <span class="sub">(Masked)</span></label>
+        <input type="password" value="•••-••-6789">
+      </div>
+    </div>
+    
+    <div class="verification-checkbox-card">
+        <div>
+          <label style="font-size:13px; font-weight:700; color:#166534; display:flex; align-items:center; gap:8px; cursor:pointer;">
+            <input type="checkbox" id="add_lic_verified" style="width:16px; height:16px; accent-color:#16a34a;">
+            <span>License / Government ID Inspected &amp; Verified On File (Lic. On File)</span>
+          </label>
+          <div style="font-size:11px; color:#15803d; margin-top:3px; padding-left:24px;">
+            Check this box if management has physically inspected and confirmed the entertainer's state ID credentials.
+          </div>
+        </div>
+      </div>
+
+    <!-- SECTION 4: LEGAL, ACTIVE CONTRACT & COMPLIANCE ARCHIVE -->
+    <div class="section-title-bar">
+      <div class="section-title">⚖️ Section 4: Legal, Active Contract & Compliance Archive</div>
+      <span style="font-size:11px; color:#475569;">Inactivity Expiry Cutoff: <strong>60 Days</strong></span>
+    </div>
+
+    <!-- Active Contract Highlight Box -->
+    <div class="contract-highlight-box">
+      <div>
+        <div style="display:flex; align-items:center; gap:8px;">
+          <strong style="font-size:14px; color:#0f3460;">Active Contract: CMSG-8-24-2026</strong>
+          <span class="badge badge-active">● 100% EXECUTED</span>
+        </div>
+        <div style="font-size:12px; color:#334155; margin-top:4px;">
+          Contracted Date: <strong>08/24/2026</strong> &bull; Initiated By: <strong>Nicholas M.</strong> &bull; Witnessed By: <strong>Nicholas M.</strong>
+        </div>
+        <div style="font-size:11px; color:#15803d; margin-top:3px;">
+          ✓ Last Performance Logged: <strong>8/6/2026 10:26 PM</strong> (Inactivity Cutoff in 42 Days)
+        </div>
+      </div>
+      <div style="display:flex; gap:8px; align-items:center;">
+        <button class="btn btn-secondary btn-sm" style="color:#0369a1; border-color:#bae6fd; background:#e0f2fe; font-weight:700;" onclick="openContractAuditModal('CMSG-8-24-2026')">
+          🔍 View Contract Audit Log
+        </button>
+        <button class="btn btn-success btn-sm">⬇️ Download PDF</button>
+        <button class="btn btn-warning btn-sm">🔄 Re-Sign</button>
+        <button class="btn btn-danger btn-sm">🚨 Terminate</button>
+      </div>
+    </div>
+
+    <!-- Historical Contracts Archive Table -->
+    <div style="padding:0 20px 20px 20px;">
+      <div style="font-size:11px; font-weight:700; color:#64748b; text-transform:uppercase; margin-bottom:8px;">
+        Archived Past Contracts at Hustler Club - NYC
+      </div>
+      <table style="border:1px solid #cbd5e1; border-radius:6px; overflow:hidden;">
+        <thead>
+          <tr>
+            <th>Contract Version ID</th>
+            <th>Contracted Date</th>
+            <th>Expiry Date</th>
+            <th>Initiated By</th>
+            <th>Witnessed By</th>
+            <th>Termination Reason</th>
+            <th style="text-align:right;">Actions</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr style="background:#fafafa;">
+            <td><code>CMSG-5-09-2025</code></td>
+            <td>05/09/2025</td>
+            <td>08/24/2026</td>
+            <td>Giselle M.</td>
+            <td>Giselle M.</td>
+            <td><span style="color:#64748b;">Replaced by CMSG-8-24-2026</span></td>
+            <td style="text-align:right; white-space:nowrap;">
+              <span class="link-action" style="color:#4f46e5; margin-right:8px;" onclick="openContractAuditModal('CMSG-5-09-2025')">🔍 View Contract Audit</span>
+              <a href="#" class="link-action" style="color:#0284c7;">⬇️ Archived PDF</a>
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <!-- SECTION 5: MANAGEMENT & FLOOR NOTES -->
+    <div class="section-title-bar">
+      <div class="section-title">📝 Section 5: Management & Floor Notes</div>
+    </div>
+
+    <div class="form-grid">
+      <div class="form-group span-2"><label>Admin Notes <span class="sub">(Private to Management)</span></label><textarea rows="2"></textarea></div>
+      <div class="form-group span-2"><label>General Floor Notes <span class="sub">(Visible to DJ & Floor Managers)</span></label><textarea rows="2"></textarea></div>
+    </div>
+
+    <!-- SECTION 6: MASTER RECORD CHANGE LEDGER -->
+    <div class="section-title-bar" id="master-ledger-anchor-1">
+      <div class="section-title">🛡️ Section 6: Master Profile Change & Update Ledger</div>
+      <span style="font-size:11px; color:#64748b;">Immutable field update history</span>
+    </div>
+
+    <div style="padding:16px 20px 24px 20px;">
+      <table style="border:1px solid #cbd5e1; border-radius:6px; overflow:hidden;">
+        <thead>
+          <tr>
+            <th>Timestamp (EST)</th>
+            <th>Field / Attribute Changed</th>
+            <th>Previous Value</th>
+            <th>New Value</th>
+            <th>Updated By</th>
+            <th>Manager Role</th>
+            <th>IP Address / Station</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><strong>08/24/2026 11:30 AM</strong></td>
+            <td><code>Stage Name</code></td>
+            <td><span style="color:#dc2626;">VIXXEN</span></td>
+            <td><strong style="color:#15803d;">VIXEN</strong></td>
+            <td>Nicholas Moudatsos</td>
+            <td><span class="actor-tag actor-admin">GENERAL MGR</span></td>
+            <td><code>192.168.1.55 (Admin PC)</code></td>
+          </tr>
+          <tr>
+            <td><strong>08/24/2026 10:15 AM</strong></td>
+            <td><code>Shift Set</code></td>
+            <td>Night Shift (Prime)</td>
+            <td><strong>Lunch Hours (Day Shift)</strong></td>
+            <td>Alex Miller</td>
+            <td><span class="actor-tag actor-admin">FLOOR MGR</span></td>
+            <td><code>192.168.1.60 (Floor POS)</code></td>
+          </tr>
+          <tr>
+            <td><strong>05/09/2025 04:12 PM</strong></td>
+            <td><code>Cell Phone</code></td>
+            <td>+1 (302) 000-1111</td>
+            <td><strong>+1 (302) 244-9598</strong></td>
+            <td>Giselle M.</td>
+            <td><span class="actor-tag actor-admin">MANAGER</span></td>
+            <td><code>192.168.1.50 (Admin PC)</code></td>
+          </tr>
+          <tr>
+            <td><strong>05/09/2025 04:00 PM</strong></td>
+            <td><code>Account Created (Step 1)</code></td>
+            <td><em>None</em></td>
+            <td><strong>Profile Initialized</strong></td>
+            <td>Giselle M.</td>
+            <td><span class="actor-tag actor-admin">MANAGER</span></td>
+            <td><code>192.168.1.50 (Admin PC)</code></td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+  </div>
+
+
+  <!-- ==================== STATE 2: EDIT IPE (CONTRACT PENDING ONBOARDING / RENEWAL) ==================== -->
+  <h1>2. Edit IPE Screen (Enable Contracts = TRUE — Onboarding In Progress)</h1>
+
+  <div class="screen-card">
+    <div class="card-header">
+      <div>
+        <span>Edit IPE Profile: <strong>NADIA</strong> (Entertainer ID: 3778)</span>
+        <span style="font-size:11px; margin-left:10px; background:#fef3c7; color:#854d0e; padding:2px 8px; border-radius:4px;">Pending Step 2 Contract</span>
+      </div>
+      <div style="display:flex; gap:8px;">
+        <button class="btn btn-secondary btn-sm" onclick="scrollToSection('master-ledger-anchor-2')">📜 View Profile Change Ledger</button>
+        <button class="btn btn-warning btn-sm">📲 Resend Mobile Link (SMS)</button>
+        <button class="btn btn-primary btn-sm">Save Changes</button>
+      </div>
+    </div>
+
+    <!-- SECTION 1: CORE IDENTITY & POS ACCESS -->
+    <div class="section-title-bar">
+      <div class="section-title">👤 Section 1: Core Identity & POS Access</div>
+      <span style="font-size:11px; color:#b45309; font-weight:bold;">POS Check-In Blocked until 100% Completed</span>
+    </div>
+
+    <div class="form-grid">
+      <div class="form-group"><label>Club Location</label><input type="text" value="Hustler Club - NYC" disabled></div>
+      <div class="form-group"><label>Entertainer ID</label><input type="text" value="3778"></div>
+      <div class="form-group"><label>Stage Name <span class="req">*</span></label><input type="text" value="NADIA"></div>
+      <div class="form-group">
+        <label>POS Performance Status</label>
+        <div><span class="badge badge-pending">⏳ PENDING ONBOARDING</span></div>
+        <small style="color:#b45309; font-size:10px;">Cannot check-in or perform on floor</small>
+      </div>
+
+      <div class="form-group">
+        <label>POS Terminal PIN <span class="sub">(Optional)</span></label>
+        <input type="password" value="3778">
+      </div>
+      <div class="form-group">
+        <label>Performance Shift Set</label>
+        <select>
+          <option selected>Night Shift (Prime)</option>
+          <option>Lunch Hours (Day Shift)</option>
+          <option>Late Night / Closing</option>
+        </select>
+      </div>
+
+      <!-- Door & DJ Photos -->
+      <div class="form-group span-2">
+        <label>Profile Photos <span class="sub">(Front Door Kiosk & DJ Booth)</span></label>
+        <div class="photo-upload-group">
+          <div class="photo-slot">📷 Door Photo</div>
+          <div class="photo-slot">🎧 DJ Photo</div>
+          <small style="color:#64748b; font-size:11px;">Displayed on floor terminals and stage rotation displays.</small>
+        </div>
+      </div>
+    </div>
+
+    <!-- SECTION 2: LEGAL NAME & CONTACT DETAILS -->
+    <div class="section-title-bar">
+      <div class="section-title">📄 Section 2: Legal Identity & Contact Information</div>
+    </div>
+
+    <div class="form-grid">
+      <div class="form-group"><label>Legal First Name <span class="req">*</span></label><input type="text" value="NADIA"></div>
+      <div class="form-group"><label>Middle Name</label><input type="text" placeholder="Middle Name"></div>
+      <div class="form-group"><label>Legal Last Name <span class="req">*</span></label><input type="text" value="NADIA"></div>
+      <div class="form-group"><label>Date of Birth <span class="req">*</span></label><input type="date" value="1998-12-29"></div>
+
+      <div class="form-group">
+        <label>Cell Phone <span class="req">*</span></label>
+        <input type="tel" value="+1 (555) 345-9876">
+      </div>
+      <div class="form-group"><label>Other / Emergency Phone</label><input type="tel" placeholder="Optional Phone"></div>
+      <div class="form-group">
+        <label>Contact Privacy</label>
+        <label style="font-size:11px; font-weight:normal; margin-top:6px; display:flex; align-items:center; gap:5px;">
+          <input type="checkbox"> Do Not Call (Privacy Preference)
+        </label>
+      </div>
+      <div class="form-group"><label>Personal Email <span class="req">*</span></label><input type="email" value="nadia@gmail.com"></div>
+
+      <div class="form-group span-2"><label>Residential Address</label><input type="text" value="456 Queens Blvd"></div>
+      <div class="form-group"><label>City</label><input type="text" value="Queens"></div>
+      <div class="form-group">
+        <div style="display:grid; grid-template-columns: 1fr 1fr; gap:8px;">
+          <div><label>State</label><input type="text" value="NY"></div>
+          <div><label>Zip</label><input type="text" value="11101"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- SECTION 3: GOVERNMENT ID & TAX CREDENTIALS -->
+    <div class="section-title-bar">
+      <div class="section-title">🪪 Section 3: Government Identification & Tax Information</div>
+    </div>
+
+    <div class="form-grid">
+      <div class="form-group"><label>Driver's License / ID #</label><input type="text" placeholder="Pending upload..."></div>
+      <div class="form-group"><label>ID State of Issuance</label><input type="text" placeholder="State"></div>
+      <div class="form-group"><label>License Expiration Date</label><input type="date"></div>
+      <div class="form-group"><label>SSN / Tax ID</label><input type="password" placeholder="•••-••-••••"></div>
+    </div>
+    
+    <div class="verification-checkbox-card">
+        <div>
+          <label style="font-size:13px; font-weight:700; color:#166534; display:flex; align-items:center; gap:8px; cursor:pointer;">
+            <input type="checkbox" id="add_lic_verified" style="width:16px; height:16px; accent-color:#16a34a;">
+            <span>License / Government ID Inspected &amp; Verified On File (Lic. On File)</span>
+          </label>
+          <div style="font-size:11px; color:#15803d; margin-top:3px; padding-left:24px;">
+            Check this box if management has physically inspected and confirmed the entertainer's state ID credentials.
+          </div>
+        </div>
+      </div>
+
+    <!-- SECTION 4: ONBOARDING IN PROGRESS BOX -->
+    <div class="section-title-bar">
+      <div class="section-title">⚖️ Section 4: Active Onboarding Checklist (2 of 6 Steps Done)</div>
+      <span style="font-size:11px; color:#64748b;">Dispatched by: <strong>Nicholas M.</strong> (Today at 10:14 AM)</span>
+    </div>
+
+    <div class="contract-pending-box">
+      <div>
+        <strong style="font-size:14px; color:#92400e;">Active Contract Package: CMSG-8-24-2026</strong>
+        <p style="font-size:12px; color:#78350f; margin:4px 0 0 0;">
+          The entertainer has completed 2 tabs on mobile. Awaiting completion and Manager Witness signature.
+        </p>
+      </div>
+      <div style="display:flex; gap:8px;">
+        <button class="btn btn-secondary btn-sm" style="color:#0369a1;">👁️ View Live Mobile Progress</button>
+        <button class="btn btn-primary btn-sm">✍️ Witness Counter-Sign</button>
+      </div>
+    </div>
+
+    <div class="checklist-progress">
+      <div class="check-item done">✓ 1. Orientation Video</div>
+      <div class="check-item done">✓ 2. PE Application Form</div>
+      <div class="check-item missing">⏳ 3. Tip Harassment Policy</div>
+      <div class="check-item missing">⏳ 4. Model Release (Dual Sign)</div>
+      <div class="check-item missing">⏳ 5. Gov ID & SSN Photo Upload</div>
+      <div class="check-item missing">⏳ 6. Management Info</div>
+    </div>
+    
+    <!-- Historical Contracts Archive Table -->
+    <div style="padding:0 20px 20px 20px;">
+      <div style="font-size:11px; font-weight:700; color:#64748b; text-transform:uppercase; margin-bottom:8px;">
+        Archived Past Contracts at Hustler Club - NYC
+      </div>
+      <table style="border:1px solid #cbd5e1; border-radius:6px; overflow:hidden;">
+        <thead>
+          <tr>
+            <th>Contract Version ID</th>
+            <th>Contracted Date</th>
+            <th>Expiry Date</th>
+            <th>Initiated By</th>
+            <th>Witnessed By</th>
+            <th>Termination Reason</th>
+            <th style="text-align:right;">Actions</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr style="background:#fafafa;">
+            <td><code>CMSG-5-09-2025</code></td>
+            <td>05/09/2025</td>
+            <td>08/24/2026</td>
+            <td>Giselle M.</td>
+            <td>Giselle M.</td>
+            <td><span style="color:#64748b;">Replaced by CMSG-8-24-2026</span></td>
+            <td style="text-align:right; white-space:nowrap;">
+              <span class="link-action" style="color:#4f46e5; margin-right:8px;" onclick="openContractAuditModal('CMSG-5-09-2025')">🔍 View Contract Audit</span>
+              <a href="#" class="link-action" style="color:#0284c7;">⬇️ Archived PDF</a>
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <!-- SECTION 5: MANAGEMENT & FLOOR NOTES -->
+    <div class="section-title-bar">
+      <div class="section-title">📝 Section 5: Management & Floor Notes</div>
+    </div>
+
+    <div class="form-grid">
+      <div class="form-group span-2"><label>Admin Notes <span class="sub">(Private to Management)</span></label><textarea rows="2" placeholder="Pending ID scan verification notes..."></textarea></div>
+      <div class="form-group span-2"><label>General Floor Notes <span class="sub">(Visible to DJ & Floor Managers)</span></label><textarea rows="2"></textarea></div>
+    </div>
+
+    <!-- SECTION 6: MASTER RECORD CHANGE LEDGER -->
+    <div class="section-title-bar" id="master-ledger-anchor-2">
+      <div class="section-title">🛡️ Section 6: Master Profile Change & Update Ledger</div>
+      <span style="font-size:11px; color:#64748b;">Immutable field update history</span>
+    </div>
+
+    <div style="padding:16px 20px 24px 20px;">
+      <table style="border:1px solid #cbd5e1; border-radius:6px; overflow:hidden;">
+        <thead>
+          <tr>
+            <th>Timestamp (EST)</th>
+            <th>Field / Attribute Changed</th>
+            <th>Previous Value</th>
+            <th>New Value</th>
+            <th>Updated By</th>
+            <th>Manager Role</th>
+            <th>IP Address / Station</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><strong>08/25/2026 10:14 AM</strong></td>
+            <td><code>Onboarding Initiated</code></td>
+            <td><em>None</em></td>
+            <td><strong>Dispatched CMSG-8-24-2026</strong></td>
+            <td>Nicholas Moudatsos</td>
+            <td><span class="actor-tag actor-admin">GENERAL MGR</span></td>
+            <td><code>192.168.1.55 (Admin PC)</code></td>
+          </tr>
+          <tr>
+            <td><strong>08/25/2026 10:10 AM</strong></td>
+            <td><code>Account Created (Step 1)</code></td>
+            <td><em>None</em></td>
+            <td><strong>Profile Initialized</strong></td>
+            <td>Nicholas Moudatsos</td>
+            <td><span class="actor-tag actor-admin">GENERAL MGR</span></td>
+            <td><code>192.168.1.55 (Admin PC)</code></td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+  </div>
+
+
+  <!-- ==================== STATE 3: EDIT IPE (ENABLE CONTRACTS = FALSE — LEGACY MODE) ==================== -->
+  <h1>3. Edit IPE Screen (Enable Contracts = FALSE — Legacy / Standard Mode)</h1>
+
+  <div class="screen-card">
+    <div class="card-header">
+      <div>
+        <span>Edit IPE Profile: <strong>VIXEN</strong> (Entertainer ID: 8195)</span>
+        <span style="font-size:11px; margin-left:10px; background:#e2e8f0; color:#475569; padding:2px 8px; border-radius:4px;">Legacy Mode (Contracts Disabled)</span>
+      </div>
+      <div style="display:flex; gap:8px;">
+        <button class="btn btn-secondary btn-sm" onclick="scrollToSection('master-ledger-anchor-3')">📜 View Profile Change Ledger</button>
+        <button class="btn btn-secondary btn-sm">🖨️ Print Profile</button>
+        <button class="btn btn-primary btn-sm">Save Profile Changes</button>
+      </div>
+    </div>
+
+    <!-- SECTION 1: CORE IDENTITY & MANUAL STATUS SELECTION -->
+    <div class="section-title-bar">
+      <div class="section-title">👤 Section 1: Core Identity & Performance Status</div>
+      <span style="font-size:11px; color:#64748b;">Direct Manager Activation</span>
+    </div>
+
+    <div class="form-grid">
+      <div class="form-group"><label>Club Location</label><input type="text" value="Hustler Club - NYC" disabled></div>
+      <div class="form-group"><label>Entertainer ID</label><input type="text" value="8195"></div>
+      <div class="form-group"><label>Stage Name <span class="req">*</span></label><input type="text" value="VIXEN"></div>
+      
+      <!-- Manual Status Radio in Legacy Mode -->
+      <div class="form-group">
+        <label>Performance Status <span class="req">*</span></label>
+        <div style="display:flex; gap:14px; margin-top:6px;">
+          <label style="font-size:13px; font-weight:normal; display:flex; align-items:center; gap:5px; cursor:pointer;">
+            <input type="radio" name="edit_legacy_status" checked> <strong>Active</strong>
+          </label>
+          <label style="font-size:13px; font-weight:normal; display:flex; align-items:center; gap:5px; cursor:pointer;">
+            <input type="radio" name="edit_legacy_status"> Inactive
+          </label>
+        </div>
+      </div>
+
+      <div class="form-group"><label>POS Terminal PIN <span class="sub">(Optional)</span></label><input type="password" value="8195"></div>
+      <div class="form-group"><label>Performance Shift Set</label><select><option>Lunch Hours</option><option>Night Shift</option></select></div>
+      <div class="form-group span-2">
+        <label>Profile Photos <span class="sub">(Door & DJ)</span></label>
+        <div class="photo-upload-group">
+          <div class="photo-slot filled">✓ Door Photo</div>
+          <div class="photo-slot filled">✓ DJ Photo</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- SECTION 2: CONTACT DETAILS -->
+    <div class="section-title-bar">
+      <div class="section-title">📄 Section 2: Contact Details & Residential Address</div>
+    </div>
+
+    <div class="form-grid">
+      <div class="form-group"><label>Legal First Name</label><input type="text" value="KIMASA"></div>
+      <div class="form-group"><label>Middle Name</label><input type="text"></div>
+      <div class="form-group"><label>Legal Last Name</label><input type="text" value="TARLUE"></div>
+      <div class="form-group"><label>Date of Birth</label><input type="date" value="1998-12-29"></div>
+      <div class="form-group"><label>Cell Phone</label><input type="tel" value="+1 (302) 244-9598"></div>
+      <div class="form-group"><label>Personal Email</label><input type="email" value="kimuyasha@gmail.com"></div>
+      <div class="form-group span-2"><label>Residential Address</label><input type="text" value="123 Ocean Ave, Brooklyn NY"></div>
+    </div>
+
+    <!-- SECTION 3: GOVERNMENT ID & TAX CREDENTIALS -->
+    <div class="section-title-bar">
+      <div class="section-title">🪪 Section 3: Government Identification & Tax Information</div>
+    </div>
+
+    <div class="form-grid">
+      <div class="form-group"><label>Driver's License / ID #</label><input type="text" value="T849201994"></div>
+      <div class="form-group"><label>ID State of Issuance</label><input type="text" value="NY"></div>
+      <div class="form-group"><label>License Expiration Date</label><input type="date" value="2028-09-15"></div>
+      <div class="form-group"><label>SSN / Tax ID</label><input type="password" value="•••-••-6789"></div>
+    </div>
+    
+    <div class="verification-checkbox-card">
+        <div>
+          <label style="font-size:13px; font-weight:700; color:#166534; display:flex; align-items:center; gap:8px; cursor:pointer;">
+            <input type="checkbox" id="add_lic_verified" style="width:16px; height:16px; accent-color:#16a34a;">
+            <span>License / Government ID Inspected &amp; Verified On File (Lic. On File)</span>
+          </label>
+          <div style="font-size:11px; color:#15803d; margin-top:3px; padding-left:24px;">
+            Check this box if management has physically inspected and confirmed the entertainer's state ID credentials.
+          </div>
+        </div>
+      </div>
+
+    <!-- SECTION 4: DISABLED LEGAL SECTION -->
+    <div class="section-title-bar">
+      <div class="section-title" style="color:#94a3b8;">⚖️ Section 4: Legal & Contracts (Disabled)</div>
+      <span class="badge badge-disabled">FEATURE TURNED OFF</span>
+    </div>
+
+    <div class="disabled-legal-container">
+      <div class="disabled-banner">
+        <div style="font-size:18px; margin-bottom:4px;">🔒</div>
+        <strong style="font-size:13px; color:#0f172a;">Digital Contract Onboarding is Disabled for this Location</strong>
+        <p style="font-size:12px; color:#64748b; margin:6px 0 0 0;">
+          IPEs can be manually activated without digital leases or forms. To enable contracts, toggle <strong>Enable Contracts</strong> in Location Settings.
+        </p>
+      </div>
+    </div>
+
+    <!-- SECTION 5: NOTES -->
+    <div class="section-title-bar">
+      <div class="section-title">📝 Section 5: Management & Floor Notes</div>
+    </div>
+
+    <div class="form-grid">
+      <div class="form-group span-2"><label>Admin Notes</label><textarea rows="2"></textarea></div>
+      <div class="form-group span-2"><label>General Floor Notes</label><textarea rows="2"></textarea></div>
+    </div>
+
+    <!-- SECTION 6: MASTER RECORD CHANGE LEDGER -->
+    <div class="section-title-bar" id="master-ledger-anchor-3">
+      <div class="section-title">🛡️ Section 6: Master Profile Change & Update Ledger</div>
+      <span style="font-size:11px; color:#64748b;">Immutable field update history</span>
+    </div>
+
+    <div style="padding:16px 20px 24px 20px;">
+      <table style="border:1px solid #cbd5e1; border-radius:6px; overflow:hidden;">
+        <thead>
+          <tr>
+            <th>Timestamp (EST)</th>
+            <th>Field / Attribute Changed</th>
+            <th>Previous Value</th>
+            <th>New Value</th>
+            <th>Updated By</th>
+            <th>Manager Role</th>
+            <th>IP Address / Station</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><strong>08/20/2026 03:45 PM</strong></td>
+            <td><code>Performance Status</code></td>
+            <td>Inactive</td>
+            <td><strong style="color:#15803d;">Active</strong></td>
+            <td>Alex Miller</td>
+            <td><span class="actor-tag actor-admin">FLOOR MGR</span></td>
+            <td><code>192.168.1.60 (Floor POS)</code></td>
+          </tr>
+          <tr>
+            <td><strong>05/09/2025 04:00 PM</strong></td>
+            <td><code>Account Created</code></td>
+            <td><em>None</em></td>
+            <td><strong>Profile Initialized</strong></td>
+            <td>Giselle M.</td>
+            <td><span class="actor-tag actor-admin">MANAGER</span></td>
+            <td><code>192.168.1.50 (Admin PC)</code></td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+  </div>
+
+
+  <!-- ==================== POPUP MODAL: CONTRACT AUDIT TRAIL ==================== -->
+  <div class="modal-overlay" id="contractAuditModal">
+    <div class="modal-box">
+      <div class="modal-header">
+        <div>
+          <strong style="font-size:15px; color:#0f172a;" id="modalContractTitle">Contract Audit Ledger: CMSG-8-24-2026</strong><br>
+          <span style="font-size:12px; color:#64748b;">Entertainer: VIXEN (ID: 8195) &bull; Location: Hustler Club - NYC</span>
+        </div>
+        <button class="btn btn-secondary btn-sm" onclick="closeContractAuditModal()">✕ Close</button>
+      </div>
+
+      <div style="margin-bottom:14px; display:flex; justify-content:space-between; align-items:center;">
+        <span style="font-size:12px; color:#334155;">Showing immutable event history for this specific contract agreement:</span>
+        <button class="btn btn-secondary btn-sm">Export Audit Log (CSV)</button>
+      </div>
+
+      <table>
+        <thead>
+          <tr>
+            <th>Timestamp (EST)</th>
+            <th>Event / Lifecycle Step</th>
+            <th>Actor</th>
+            <th>Role</th>
+            <th>IP Address / Device</th>
+            <th>Details & Signatures Captured</th>
+          </tr>
+        </thead>
+        <tbody id="modalAuditRows">
+          <tr>
+            <td><strong>08/24/2026 10:26 PM</strong></td>
+            <td><strong style="color:#15803d;">Contract 100% Executed</strong></td>
+            <td>System Auto-Rule</td>
+            <td><span class="actor-tag actor-system">SYSTEM</span></td>
+            <td><code>10.0.4.12 (Internal)</code></td>
+            <td>All 6 tabs + Manager Witness verified. Status set to ACTIVE.</td>
+          </tr>
+          <tr>
+            <td><strong>08/24/2026 10:24 PM</strong></td>
+            <td><strong style="color:#3730a3;">Manager Witness Counter-Signed</strong></td>
+            <td>Nicholas Moudatsos</td>
+            <td><span class="actor-tag actor-admin">WITNESS MGR</span></td>
+            <td><code>192.168.1.55 (POS Mgr)</code></td>
+            <td>Counter-signed Model Release. Signature hash: <code>sha256:8f4a...</code></td>
+          </tr>
+          <tr>
+            <td><strong>08/24/2026 10:20 PM</strong></td>
+            <td><strong>Gov ID & SSN Photos Uploaded</strong></td>
+            <td>VIXEN (Entertainer)</td>
+            <td><span class="actor-tag actor-ipe">ENTERTAINER</span></td>
+            <td><code>172.56.21.89 (Mobile)</code></td>
+            <td>Uploaded Front/Back DL photo and SSN Card image.</td>
+          </tr>
+          <tr>
+            <td><strong>08/24/2026 10:14 PM</strong></td>
+            <td><strong style="color:#854d0e;">Video Skip Override Approved</strong></td>
+            <td>Nicholas Moudatsos</td>
+            <td><span class="actor-tag actor-admin">ADMIN MGR</span></td>
+            <td><code>172.56.21.89 (Mobile)</code></td>
+            <td>Manager entered User ID + Password to bypass orientation video.</td>
+          </tr>
+          <tr>
+            <td><strong>08/24/2026 10:10 PM</strong></td>
+            <td><strong>Onboarding Link Dispatched</strong></td>
+            <td>Nicholas Moudatsos</td>
+            <td><span class="actor-tag actor-admin">ADMIN MGR</span></td>
+            <td><code>192.168.1.55 (Admin PC)</code></td>
+            <td>SMS link sent to +1 (302) 244-9598. Package: CMSG-8-24-2026.</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- Interactive JavaScript -->
+  <script>
+    function openContractAuditModal(contractId) {
+      document.getElementById('modalContractTitle').innerText = `Contract Audit Ledger: ${contractId}`;
+      document.getElementById('contractAuditModal').style.display = 'flex';
+    }
+
+    function closeContractAuditModal() {
+      document.getElementById('contractAuditModal').style.display = 'none';
+    }
+
+    function scrollToSection(anchorId) {
+      const el = document.getElementById(anchorId);
+      if (el) {
+        el.scrollIntoView({ behavior: 'smooth' });
+      }
+    }
+  </script>
+
+</body>
+</html>

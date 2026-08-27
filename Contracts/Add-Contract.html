@@ -1,0 +1,345 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Add / Create Contract Package</title>
+  <style>
+    * { box-sizing: border-box; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; }
+    body { background-color: #f1f5f9; padding: 24px; color: #1e293b; margin: 0; }
+    h1 { font-size: 18px; color: #0f172a; margin: 0 0 14px 0; text-transform: uppercase; letter-spacing: 0.5px; }
+
+    /* Top App Tabs */
+    .nav-tabs { display: flex; gap: 4px; margin-bottom: 0; }
+    .nav-tab { padding: 8px 16px; background: #cbd5e1; border-radius: 6px 6px 0 0; font-size: 13px; font-weight: 600; color: #475569; border: 1px solid #cbd5e1; border-bottom: none; cursor: pointer; }
+    .nav-tab.active { background: #0f3460; color: #ffffff; border-color: #0f3460; display: flex; align-items: center; gap: 8px; }
+    .nav-tab.active .close-btn { font-size: 11px; cursor: pointer; background: rgba(255,255,255,0.2); padding: 2px 5px; border-radius: 50%; }
+
+    /* Screen Card */
+    .screen-card { background: #ffffff; border: 1px solid #dbeafe; border-radius: 0 8px 8px 8px; box-shadow: 0 4px 12px rgba(0,0,0,0.05); margin-bottom: 35px; overflow: hidden; }
+    .card-header { background: #dbeafe; color: #1e3a8a; font-weight: 700; font-size: 14px; padding: 12px 20px; border-bottom: 1px solid #bfdbfe; display: flex; justify-content: space-between; align-items: center; }
+
+    /* Section Headers */
+    .section-title-bar { background: #f8fafc; padding: 11px 20px; border-top: 1px solid #e2e8f0; border-bottom: 1px solid #e2e8f0; display: flex; justify-content: space-between; align-items: center; }
+    .section-title { font-size: 12px; font-weight: 700; color: #0f172a; text-transform: uppercase; letter-spacing: 0.5px; }
+
+    /* Builder Layout */
+    .builder-container { padding: 20px; }
+    .form-group { display: flex; flex-direction: column; gap: 5px; }
+    label { font-size: 12px; font-weight: 700; color: #334155; }
+    label .req { color: #dc2626; }
+    label .sub { font-weight: normal; color: #64748b; font-size: 11px; }
+
+    input, select, textarea { padding: 8px 10px; border: 1px solid #cbd5e1; border-radius: 5px; font-size: 13px; background: #ffffff; outline: none; }
+    input:focus, select:focus, textarea:focus { border-color: #3b82f6; box-shadow: 0 0 0 2px rgba(59,130,246,0.15); }
+
+    /* Notice & Helper Banners */
+    .warning-banner { background: #fffbeb; border: 1px solid #fde68a; border-radius: 6px; padding: 12px 16px; font-size: 12px; color: #92400e; margin-bottom: 20px; line-height: 1.5; }
+    
+    /* New Tab Step Creator Box */
+    .new-row-box { border: 1px dashed #93c5fd; background: #f8fafc; border-radius: 8px; padding: 16px 20px; margin-bottom: 20px; }
+    .new-row-title { font-size: 11px; font-weight: 700; text-transform: uppercase; color: #0284c7; margin-bottom: 12px; }
+    .row-grid { display: grid; grid-template-columns: 2fr 1.3fr 1.3fr 2.5fr 1fr; gap: 12px; align-items: flex-end; }
+
+    /* Table Styles */
+    table { width: 100%; border-collapse: collapse; text-align: left; font-size: 13px; }
+    th { background: #f8fafc; color: #475569; font-weight: 700; padding: 10px 14px; border-bottom: 1px solid #cbd5e1; }
+    td { padding: 11px 14px; border-bottom: 1px solid #e2e8f0; vertical-align: middle; }
+    tr:hover { background-color: #f8fafc; }
+
+    /* Badges & Buttons */
+    .drag-handle { cursor: grab; color: #94a3b8; font-size: 16px; font-weight: bold; user-select: none; }
+    .badge { display: inline-flex; align-items: center; padding: 2px 6px; border-radius: 4px; font-size: 11px; font-weight: 600; }
+    .badge-video { background: #e0e7ff; color: #3730a3; }
+    .badge-form { background: #dcfce7; color: #15803d; }
+    .badge-scan { background: #fef3c7; color: #92400e; }
+    .badge-text { background: #f1f5f9; color: #475569; }
+
+    .badge-step { font-size: 10px; font-weight: 700; padding: 2px 6px; border-radius: 4px; }
+    .step-1-tag { background: #e2e8f0; color: #334155; }
+    .step-2-tag { background: #dbeafe; color: #1e40af; }
+
+    .btn { padding: 8px 16px; border-radius: 5px; font-size: 12px; font-weight: 600; cursor: pointer; border: none; transition: 0.15s ease; }
+    .btn-primary { background: #0f3460; color: #ffffff; }
+    .btn-secondary { background: #ffffff; border: 1px solid #cbd5e1; color: #334155; }
+    .btn-success { background: #15803d; color: #ffffff; }
+    .btn-sm { padding: 4px 8px; font-size: 11px; }
+  </style>
+</head>
+<body>
+
+  <h1>Add / Create New Contract Package</h1>
+  
+  <div class="nav-tabs">
+    <div class="nav-tab">Zones</div>
+    <div class="nav-tab">Terminals</div>
+    <div class="nav-tab">Screen Designs</div>
+    <div class="nav-tab">Contracts & Legal</div>
+    <div class="nav-tab active">+ Create Contract Package <span class="close-btn">✕</span></div>
+  </div>
+
+  <div class="screen-card">
+    <div class="card-header">
+      <div>
+        <span>Create Location Contract Package & Tab Workflow</span>
+        <span style="font-size:11px; margin-left:10px; background:#1e3a8a; color:#bfdbfe; padding:2px 8px; border-radius:4px;">Location: Hustler Club - NYC</span>
+      </div>
+      <div style="display:flex; gap:8px;">
+        <button class="btn btn-secondary btn-sm">Cancel</button>
+        <button class="btn btn-primary btn-sm">💾 Save as Draft</button>
+        <button class="btn btn-success btn-sm" onclick="confirmPublish()">🚀 Publish & Activate</button>
+      </div>
+    </div>
+
+    <div class="builder-container">
+      
+      <!-- Warning Banner on Impact -->
+      <div class="warning-banner">
+        ⚠️ <strong>Important Compliance Rule:</strong> Publishing this contract will set it as the club's <strong>Single Active Contract</strong>. It will immediately generate the daily shift report tag (e.g., <code>@CMSG-8-25-2026</code>) and move all active IPEs to <strong>Inactive</strong> until they sign this new version.
+      </div>
+
+      <!-- SECTION 1: PACKAGE IDENTIFIERS & RULES -->
+      <div class="section-title-bar" style="margin:-20px -20px 16px -20px;">
+        <div class="section-title">⚙️ Section 1: Package Identification & Inactivity Rules</div>
+      </div>
+
+      <div style="display:grid; grid-template-columns: 1.5fr 1.5fr 1fr 1fr; gap:16px; margin-bottom:24px;">
+        <div class="form-group">
+          <label>Template Setup Source <span class="req">*</span></label>
+          <select id="template-source" onchange="handleSourceChange(this.value)">
+            <option value="clone">Clone from Active (CMSG-8-24-2026)</option>
+            <option value="scratch">Start Fresh (Blank Workflow)</option>
+          </select>
+        </div>
+
+        <div class="form-group">
+          <label>Contract Package Identifier <span class="req">*</span> <span class="sub">(Shift Report Code)</span></label>
+          <input type="text" value="CMSG-8-25-2026" id="contract-code-input" placeholder="e.g., CMSG-8-25-2026">
+        </div>
+
+        <div class="form-group">
+          <label>Inactivity Expiry Cutoff <span class="req">*</span></label>
+          <input type="number" value="60" title="Days without shift before contract expires">
+          <small style="color:#64748b; font-size:10px;">Days without shift before inactive</small>
+        </div>
+
+        <div class="form-group">
+          <label>Auto-Email PDF on Finish</label>
+          <select>
+            <option selected>Yes (Send to IPE)</option>
+            <option>No</option>
+          </select>
+        </div>
+      </div>
+
+      <!-- SECTION 2: TAB BUILDER & STEP SEQUENCER -->
+      <div class="section-title-bar" style="margin:0 -20px 16px -20px;">
+        <div class="section-title">📋 Section 2: Onboarding Tabs, Forms & Signature Controls</div>
+        <span style="font-size:11px; color:#0284c7; font-weight:bold;">Drag (:::) to reorder execution sequence</span>
+      </div>
+
+      <!-- Add New Step Box -->
+      <div class="new-row-box">
+        <div class="new-row-title">+ Add New Step / Tab to Workflow</div>
+        <div class="row-grid">
+          <div class="form-group">
+            <label>Tab Title <span class="req">*</span></label>
+            <input type="text" placeholder="e.g., VIP Lounge Addendum">
+          </div>
+
+          <div class="form-group">
+            <label>Content Type <span class="req">*</span></label>
+            <select id="type-selector" onchange="updateDynamicInput(this.value)">
+              <option value="survey">SurveyJS Form</option>
+              <option value="video">Orientation Video</option>
+              <option value="scan">Document / ID Scan</option>
+              <option value="text">Static Notice / Disclaimer</option>
+            </select>
+          </div>
+
+          <div class="form-group" id="dynamic-content-cell">
+            <label>Select Linked Form <span class="req">*</span></label>
+            <div style="display:flex; gap:6px;">
+              <select style="flex:1;">
+                <option>PE Application Form (v3.2)</option>
+                <option>Tip Harassment Agreement (v1.0)</option>
+                <option>Model Release Form (Dual Signature) (v2.1)</option>
+              </select>
+              <button class="btn btn-secondary btn-sm" onclick="alert('Opening SurveyJS Visual Form Builder...')">✏️ Builder</button>
+            </div>
+          </div>
+
+          <button class="btn btn-primary" style="height:35px;">+ Add Step</button>
+        </div>
+      </div>
+
+      <!-- Steps Table -->
+      <table id="steps-table">
+        <thead>
+          <tr>
+            <th style="width: 30px;">#</th>
+            <th>Tab Title</th>
+            <th>Type</th>
+            <th>Linked Asset / Source</th>
+            <th style="text-align:center;">Mandatory (Lock)</th>
+            <th style="text-align:center;">Mgr Override (Skip)</th>
+            <th style="text-align:center;">Mgr Witness (Sign)</th>
+            <th style="text-align:right;">Actions</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><span class="drag-handle">:::</span> 1</td>
+            <td><strong>Intro Video</strong></td>
+            <td><span class="badge badge-video">🎥 Video</span></td>
+            <td><code>nyc_intro_orientation_v2.mp4</code></td>
+            <td style="text-align:center;"><input type="checkbox" checked title="Must watch unless overridden"></td>
+            <td style="text-align:center;"><input type="checkbox" checked title="Manager PIN required to skip"></td>
+            <td style="text-align:center;"><input type="checkbox" disabled></td>
+            <td style="text-align:right;">
+              <button class="btn btn-secondary btn-sm">Edit</button>
+              <button class="btn btn-secondary btn-sm" style="color:#dc2626;">🗑️</button>
+            </td>
+          </tr>
+
+          <tr>
+            <td><span class="drag-handle">:::</span> 2</td>
+            <td><strong>IPE Application</strong></td>
+            <td><span class="badge badge-form">📋 SurveyJS Form</span></td>
+            <td><code>pe_application_schema_v3</code></td>
+            <td style="text-align:center;"><input type="checkbox" checked></td>
+            <td style="text-align:center;"><input type="checkbox" disabled></td>
+            <td style="text-align:center;"><input type="checkbox" disabled></td>
+            <td style="text-align:right;">
+              <button class="btn btn-secondary btn-sm">Edit</button>
+              <button class="btn btn-secondary btn-sm" style="color:#dc2626;">🗑️</button>
+            </td>
+          </tr>
+
+          <tr>
+            <td><span class="drag-handle">:::</span> 3</td>
+            <td><strong>Tip Harassment</strong></td>
+            <td><span class="badge badge-form">📋 SurveyJS Form</span></td>
+            <td><code>tip_harassment_v1</code> (Initials)</td>
+            <td style="text-align:center;"><input type="checkbox" checked></td>
+            <td style="text-align:center;"><input type="checkbox" disabled></td>
+            <td style="text-align:center;"><input type="checkbox" disabled></td>
+            <td style="text-align:right;">
+              <button class="btn btn-secondary btn-sm">Edit</button>
+              <button class="btn btn-secondary btn-sm" style="color:#dc2626;">🗑️</button>
+            </td>
+          </tr>
+
+          <tr>
+            <td><span class="drag-handle">:::</span> 4</td>
+            <td><strong>Model Release</strong></td>
+            <td><span class="badge badge-form">📋 SurveyJS Form</span></td>
+            <td><code>model_release_v2</code> (Dual Sign)</td>
+            <td style="text-align:center;"><input type="checkbox" checked></td>
+            <td style="text-align:center;"><input type="checkbox" disabled></td>
+            <td style="text-align:center;"><input type="checkbox" checked title="Manager Witness Signature Required"></td>
+            <td style="text-align:right;">
+              <button class="btn btn-secondary btn-sm">Edit</button>
+              <button class="btn btn-secondary btn-sm" style="color:#dc2626;">🗑️</button>
+            </td>
+          </tr>
+
+          <tr>
+            <td><span class="drag-handle">:::</span> 5</td>
+            <td><strong>Document Scans</strong></td>
+            <td><span class="badge badge-scan">📷 ID / Scans</span></td>
+            <td>Gov Photo ID & SSN / Work Visa</td>
+            <td style="text-align:center;"><input type="checkbox" checked></td>
+            <td style="text-align:center;"><input type="checkbox" disabled></td>
+            <td style="text-align:center;"><input type="checkbox" disabled></td>
+            <td style="text-align:right;">
+              <button class="btn btn-secondary btn-sm">Edit</button>
+              <button class="btn btn-secondary btn-sm" style="color:#dc2626;">🗑️</button>
+            </td>
+          </tr>
+
+          <tr>
+            <td><span class="drag-handle">:::</span> 6</td>
+            <td><strong>Management Info</strong></td>
+            <td><span class="badge badge-text">ℹ️ Static Info</span></td>
+            <td>Hotlines & Attorney Contacts</td>
+            <td style="text-align:center;"><input type="checkbox"></td>
+            <td style="text-align:center;"><input type="checkbox" disabled></td>
+            <td style="text-align:center;"><input type="checkbox" disabled></td>
+            <td style="text-align:right;">
+              <button class="btn btn-secondary btn-sm">Edit</button>
+              <button class="btn btn-secondary btn-sm" style="color:#dc2626;">🗑️</button>
+            </td>
+          </tr>
+        </tbody>
+      </table>
+
+      <!-- Bottom Action Footer -->
+      <div style="display:flex; justify-content:flex-end; gap:10px; margin-top:24px; padding-top:16px; border-top:1px solid #e2e8f0;">
+        <button class="btn btn-secondary">Cancel</button>
+        <button class="btn btn-primary">💾 Save as Draft</button>
+        <button class="btn btn-success" onclick="confirmPublish()">🚀 Publish & Activate (Replace Active)</button>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- Interactive JavaScript -->
+  <script>
+    function updateDynamicInput(type) {
+      const container = document.getElementById('dynamic-content-cell');
+      if (type === 'survey') {
+        container.innerHTML = `
+          <label>Select Linked Form <span class="req">*</span></label>
+          <div style="display:flex; gap:6px;">
+            <select style="flex:1;">
+              <option>PE Application Form (v3.2)</option>
+              <option>Tip Harassment Agreement (v1.0)</option>
+              <option>Model Release Form (Dual Signature) (v2.1)</option>
+            </select>
+            <button class="btn btn-secondary btn-sm">✏️ Builder</button>
+          </div>`;
+      } else if (type === 'video') {
+        container.innerHTML = `
+          <label>Upload Video File (.mp4) <span class="req">*</span></label>
+          <input type="file" accept="video/mp4" style="padding:4px;">`;
+      } else if (type === 'scan') {
+        container.innerHTML = `
+          <label>Scan Slot Name <span class="req">*</span></label>
+          <input type="text" value="Driver's License & SSN Card Upload">`;
+      } else {
+        container.innerHTML = `
+          <label>Static Notice / Content Text <span class="req">*</span></label>
+          <input type="text" placeholder="Enter policy contacts or notice...">`;
+      }
+    }
+
+    function handleSourceChange(val) {
+      if (val === 'scratch') {
+        if (confirm('Clear existing cloned steps and start with a blank list?')) {
+          document.querySelector('#steps-table tbody').innerHTML = `
+            <tr>
+              <td colspan="9" style="text-align:center; color:#64748b; padding:24px;">
+                No steps added yet. Use the <strong>+ Add New Step</strong> box above to add orientation videos, forms, and scan requirements.
+              </td>
+            </tr>`;
+        }
+      } else {
+        location.reload();
+      }
+    }
+
+    function confirmPublish() {
+      const confirmed = confirm(
+        'Are you sure you want to publish this contract?\n\n' +
+        '1. It will become the ACTIVE contract for Hustler Club - NYC.\n' +
+        '2. All active entertainers will be set to INACTIVE until they sign this version.\n' +
+        '3. Shift reporting tag @CMSG-8-25-2026 will be enforced.'
+      );
+      if (confirmed) {
+        alert('Contract CMSG-8-25-2026 published successfully! Active IPEs notified.');
+      }
+    }
+  </script>
+
+</body>
+</html>

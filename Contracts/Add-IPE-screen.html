@@ -1,0 +1,458 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Add New IPE - Creation Workflow States (With ID & Tax Fields)</title>
+  <style>
+    * { box-sizing: border-box; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; }
+    body { background-color: #f1f5f9; padding: 24px; color: #1e293b; margin: 0; }
+    h1 { font-size: 18px; color: #0f172a; margin: 34px 0 14px 0; text-transform: uppercase; letter-spacing: 0.5px; }
+    h1:first-of-type { margin-top: 0; }
+
+    /* Top App Tabs */
+    .nav-tabs { display: flex; gap: 4px; margin-bottom: 0; }
+    .nav-tab { padding: 8px 16px; background: #cbd5e1; border-radius: 6px 6px 0 0; font-size: 13px; font-weight: 600; color: #475569; border: 1px solid #cbd5e1; border-bottom: none; }
+    .nav-tab.active { background: #0f3460; color: #ffffff; border-color: #0f3460; display: flex; align-items: center; gap: 8px; }
+    .nav-tab.active .close-btn { font-size: 11px; cursor: pointer; background: rgba(255,255,255,0.2); padding: 2px 5px; border-radius: 50%; }
+
+    /* Screen Card */
+    .screen-card { background: #ffffff; border: 1px solid #dbeafe; border-radius: 0 8px 8px 8px; box-shadow: 0 4px 12px rgba(0,0,0,0.05); margin-bottom: 40px; overflow: hidden; }
+    .card-header { background: #dbeafe; color: #1e3a8a; font-weight: 700; font-size: 14px; padding: 12px 20px; border-bottom: 1px solid #bfdbfe; display: flex; justify-content: space-between; align-items: center; }
+
+    /* Section Headers */
+    .section-title-bar { background: #f8fafc; padding: 11px 20px; border-top: 1px solid #e2e8f0; border-bottom: 1px solid #e2e8f0; display: flex; justify-content: space-between; align-items: center; }
+    .section-title { font-size: 12px; font-weight: 700; color: #0f172a; text-transform: uppercase; letter-spacing: 0.5px; }
+
+    /* Form Grids */
+    .form-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px 18px; padding: 20px; background: #ffffff; }
+    .form-group { display: flex; flex-direction: column; gap: 5px; }
+    .form-group.full-width { grid-column: span 4; }
+    .form-group.span-2 { grid-column: span 2; }
+    .form-group.span-3 { grid-column: span 3; }
+
+    label { font-size: 12px; font-weight: 700; color: #334155; }
+    label .req { color: #dc2626; }
+    label .sub { font-weight: normal; color: #64748b; font-size: 11px; }
+
+    input, select, textarea { padding: 8px 10px; border: 1px solid #cbd5e1; border-radius: 5px; font-size: 13px; background: #ffffff; color: #1e293b; outline: none; }
+    input:focus, select:focus, textarea:focus { border-color: #3b82f6; box-shadow: 0 0 0 2px rgba(59,130,246,0.15); }
+    input:disabled, select:disabled { background: #f1f5f9; color: #64748b; cursor: not-allowed; }
+
+    /* Badges & Buttons */
+    .badge { display: inline-flex; align-items: center; gap: 4px; padding: 4px 8px; border-radius: 9999px; font-size: 11px; font-weight: 700; white-space: nowrap; }
+    .badge-pending { background: #fef3c7; color: #b45309; }
+    .badge-disabled { background: #e2e8f0; color: #64748b; }
+
+    .btn { padding: 8px 16px; border-radius: 5px; font-size: 12px; font-weight: 600; cursor: pointer; border: none; transition: 0.15s ease; }
+    .btn-primary { background: #0f3460; color: #ffffff; }
+    .btn-secondary { background: #ffffff; border: 1px solid #cbd5e1; color: #334155; }
+    .btn-success { background: #15803d; color: #ffffff; }
+    .btn-sm { padding: 4px 8px; font-size: 11px; }
+
+    /* Photo Upload Box */
+    .photo-upload-group { display: flex; gap: 14px; align-items: center; }
+    .photo-slot { border: 2px dashed #cbd5e1; border-radius: 6px; width: 85px; height: 85px; display: flex; flex-direction: column; align-items: center; justify-content: center; background: #f8fafc; font-size: 11px; color: #64748b; cursor: pointer; text-align: center; }
+    .photo-slot:hover { border-color: #3b82f6; color: #3b82f6; }
+
+    /* Initiation Preview Box in State 1 */
+    .initiation-box { border: 1px solid #bfdbfe; background: #eff6ff; border-radius: 8px; padding: 18px 20px; margin: 16px 20px; }
+    .initiation-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; margin-top: 10px; font-size: 12px; }
+    .meta-item { display: flex; flex-direction: column; gap: 2px; }
+    .meta-lbl { color: #64748b; font-size: 11px; }
+    .meta-val { font-weight: 700; color: #1e293b; }
+
+    /* Step Sequence Strip */
+    .step-strip { display: flex; gap: 6px; margin-top: 12px; flex-wrap: wrap; }
+    .step-pill { background: #ffffff; border: 1px solid #bfdbfe; color: #1e3a8a; padding: 4px 10px; border-radius: 4px; font-size: 11px; font-weight: 600; display: flex; align-items: center; gap: 4px; }
+
+    /* Disabled State 2 Container */
+    .disabled-legal-container { padding: 30px 20px; text-align: center; background: #f8fafc; opacity: 0.7; user-select: none; }
+    .disabled-banner { max-width: 500px; margin: 0 auto; background: #ffffff; border: 1px solid #cbd5e1; padding: 18px; border-radius: 8px; box-shadow: 0 2px 6px rgba(0,0,0,0.03); }
+    
+    /* Verification Box */
+    .verification-checkbox-card { grid-column: span 4; background: #f0fdf4; border: 1px solid #bbf7d0; border-radius: 6px; padding: 12px 16px; display: flex; justify-content: space-between; align-items: center; }
+
+  </style>
+</head>
+<body>
+
+  <!-- ==================== SCREEN 1: ADD IPE (ENABLE CONTRACTS = TRUE) ==================== -->
+  <h1>1. Add IPE Screen (Enable Contracts = TRUE — Compliance Mode)</h1>
+  
+  <div class="nav-tabs">
+    <div class="nav-tab">Cast Roles</div>
+    <div class="nav-tab">Cast Members</div>
+    <div class="nav-tab">Screen Designs</div>
+    <div class="nav-tab active">+ Add New IPE <span class="close-btn">✕</span></div>
+  </div>
+
+  <div class="screen-card">
+    <div class="card-header">
+      <div>
+        <span>Add New Entertainer (IPE Profile Creation & Contract Dispatch)</span>
+        <span style="font-size:11px; margin-left:10px; background:#1e3a8a; color:#bfdbfe; padding:2px 8px; border-radius:4px;">Digital Contracts Enforced</span>
+      </div>
+      <div style="display:flex; gap:8px;">
+        <button class="btn btn-secondary btn-sm">Cancel</button>
+        <button class="btn btn-success btn-sm">📲 Create IPE & Send Onboarding Link</button>
+      </div>
+    </div>
+
+    <!-- SECTION 1: CORE IDENTITY & POS CREDENTIALS -->
+    <div class="section-title-bar">
+      <div class="section-title">👤 Section 1: Core Identity & POS Access Setup</div>
+      <span style="font-size:11px; color:#b45309; font-weight:bold;">Initial Status: Pending Onboarding (Locked until signed)</span>
+    </div>
+
+    <div class="form-grid">
+      <div class="form-group">
+        <label>Club Location <span class="sub">(Current Context)</span></label>
+        <input type="text" value="Hustler Club - NYC" disabled>
+      </div>
+      <div class="form-group">
+        <label>Entertainer ID <span class="sub">(Optional / Manual Input)</span></label>
+        <input type="text" placeholder="e.g., 8195">
+      </div>
+      <div class="form-group">
+        <label>Stage Name <span class="req">*</span></label>
+        <input type="text" placeholder="e.g., DIAMOND">
+      </div>
+      <div class="form-group">
+        <label>Initial Performance Status</label>
+        <div><span class="badge badge-pending">⏳ PENDING ONBOARDING</span></div>
+        <small style="color:#64748b; font-size:10px;">Will automatically activate upon form completion.</small>
+      </div>
+
+      <div class="form-group">
+        <label>POS Terminal PIN <span class="sub">(Optional)</span></label>
+        <input type="password" placeholder="Assign 4–6 Digit PIN">
+      </div>
+      <div class="form-group">
+        <label>Initial Shift Rotation Set</label>
+        <select>
+          <option>Night Shift (Prime)</option>
+          <option>Lunch Hours (Day Shift)</option>
+          <option>Late Night / Closing</option>
+          <option>Weekend Rotation</option>
+        </select>
+      </div>
+
+      <!-- Door & DJ Photos -->
+      <div class="form-group span-2">
+        <label>Profile Photos <span class="sub">(Optional)</span></label>
+        <div class="photo-upload-group">
+          <div class="photo-slot">
+            <span style="font-size:16px;">📷</span>
+            <span>Door Photo</span>
+          </div>
+          <div class="photo-slot">
+            <span style="font-size:16px;">🎧</span>
+            <span>DJ Photo</span>
+          </div>
+          <small style="color:#64748b; font-size:11px;">Shown at front door check-in kiosk and DJ rotation screens.</small>
+        </div>
+      </div>
+    </div>
+
+    <!-- SECTION 2: CONTACT & RESIDENTIAL DETAILS -->
+    <div class="section-title-bar">
+      <div class="section-title">📄 Section 2: Contact Details & Residential Address</div>
+      <span style="font-size:11px; color:#64748b;">SMS link will be dispatched immediately to the cell phone below</span>
+    </div>
+
+    <div class="form-grid">
+      <div class="form-group"><label>Legal First Name <span class="req">*</span></label><input type="text" placeholder="First Name"></div>
+      <div class="form-group"><label>Middle Name</label><input type="text" placeholder="Middle Name"></div>
+      <div class="form-group"><label>Legal Last Name <span class="req">*</span></label><input type="text" placeholder="Last Name"></div>
+      <div class="form-group"><label>Date of Birth <span class="req">*</span></label><input type="date"></div>
+
+      <div class="form-group">
+        <label>Cell Phone <span class="req">*</span> <span class="sub">(Receives Onboarding SMS)</span></label>
+        <input type="tel" placeholder="+1 (555) 000-0000" style="border-color:#3b82f6; font-weight:bold;">
+      </div>
+      <div class="form-group">
+        <label>Personal Email <span class="req">*</span> <span class="sub">(PDF Delivery)</span></label>
+        <input type="email" placeholder="entertainer@gmail.com">
+      </div>
+      <div class="form-group">
+        <label>Other / Emergency Phone</label>
+        <input type="tel" placeholder="Optional Emergency Phone">
+      </div>
+      <div class="form-group">
+        <label>Contact Privacy</label>
+        <label style="font-size:11px; font-weight:normal; margin-top:6px; display:flex; align-items:center; gap:5px;">
+          <input type="checkbox"> Do Not Call (Privacy Preference)
+        </label>
+      </div>
+
+      <div class="form-group span-2"><label>Legal Residential Address <span class="sub">(Optional)</span></label><input type="text" placeholder="Street Address, Apt #"></div>
+      <div class="form-group"><label>City</label><input type="text" placeholder="City"></div>
+      <div class="form-group">
+        <div style="display:grid; grid-template-columns: 1fr 1fr; gap:8px;">
+          <div><label>State</label><input type="text" placeholder="NY"></div>
+          <div><label>Zip</label><input type="text" placeholder="Zip"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- SECTION 3: GOVERNMENT ID & TAX CREDENTIALS -->
+    <div class="section-title-bar">
+      <div class="section-title">🪪 Section 3: Government Identification & Tax Information</div>
+      <span style="font-size:11px; color:#64748b;"></span>
+    </div>
+
+    <div class="form-grid">
+      <div class="form-group">
+        <label>Driver's License / ID #</label>
+        <input type="text" placeholder="e.g., T849201994">
+      </div>
+      <div class="form-group">
+        <label>ID State of Issuance</label>
+        <input type="text" placeholder="e.g., NY">
+      </div>
+      <div class="form-group">
+        <label>License Expiration Date</label>
+        <input type="date">
+      </div>
+      <div class="form-group">
+        <label>SSN / Tax ID <span class="sub">(Masked)</span></label>
+        <input type="password" placeholder="•••-••-••••">
+      </div>
+    </div>
+    
+    <div class="verification-checkbox-card">
+        <div>
+          <label style="font-size:13px; font-weight:700; color:#166534; display:flex; align-items:center; gap:8px; cursor:pointer;">
+            <input type="checkbox" id="add_lic_verified" style="width:16px; height:16px; accent-color:#16a34a;">
+            <span>License / Government ID Inspected &amp; Verified On File (Lic. On File)</span>
+          </label>
+          <div style="font-size:11px; color:#15803d; margin-top:3px; padding-left:24px;">
+            Check this box if management has physically inspected and confirmed the entertainer's state ID credentials.
+          </div>
+        </div>
+      </div>
+
+    <!-- SECTION 4: CONTRACT DISPATCH & ONBOARDING PREVIEW -->
+    <div class="section-title-bar">
+      <div class="section-title">⚖️ Section 4: Active Location Contract to be Initiated on Submit</div>
+      <span style="font-size:11px; color:#15803d; font-weight:bold;">Ready for Automatic Dispatch</span>
+    </div>
+
+    <div class="initiation-box">
+      <div style="display:flex; justify-content:space-between; align-items:flex-start;">
+        <div>
+          <strong style="font-size:14px; color:#0f3460;">Location Contract Package: CMSG-8-24-2026</strong>
+          <p style="font-size:12px; color:#334155; margin:4px 0 0 0;">
+            Submitting this record creates the profile and auto-sends the Step 1 (Onboarding) and Step 2 (Contract) package to the entertainer's phone.
+          </p>
+        </div>
+        <span class="badge badge-pending" style="font-size:12px; padding:4px 10px;">Will Initiate on Save</span>
+      </div>
+
+      <div class="initiation-grid">
+        <div class="meta-item">
+          <span class="meta-lbl">Initiating Manager:</span>
+          <span class="meta-val">Nicholas Moudatsos (Logged-In)</span>
+        </div>
+        <div class="meta-item">
+          <span class="meta-lbl">Initiation Date:</span>
+          <span class="meta-val">Today (Aug 25, 2026)</span>
+        </div>
+        <div class="meta-item">
+          <span class="meta-lbl">Inactivity Expiry Cutoff:</span>
+          <span class="meta-val">60 Days after last shift</span>
+        </div>
+        <div class="meta-item">
+          <span class="meta-lbl">Witness Counter-Sign:</span>
+          <span class="meta-val">Required by Manager</span>
+        </div>
+      </div>
+
+      <div style="margin-top:14px; font-size:11px; font-weight:700; color:#475569; text-transform:uppercase;">
+        Configured Steps Included in this Initiation:
+      </div>
+      <div class="step-strip">
+        <span class="step-pill">1. Orientation Video</span>
+        <span class="step-pill">2. PE Application Form</span>
+        <span class="step-pill">3. Tip Harassment Policy</span>
+        <span class="step-pill">4. Model Release (Dual Sign)</span>
+        <span class="step-pill">5. Gov ID & SSN Photo Upload</span>
+        <span class="step-pill" style="background:#f1f5f9; color:#475569; border-color:#cbd5e1;">6. Management Info</span>
+      </div>
+    </div>
+
+    <!-- SECTION 5: MANAGEMENT & FLOOR NOTES -->
+    <div class="section-title-bar">
+      <div class="section-title">📝 Section 5: Initial Management Notes</div>
+    </div>
+
+    <div class="form-grid">
+      <div class="form-group span-2">
+        <label>Admin Notes <span class="sub">(Private to Management)</span></label>
+        <textarea rows="2" placeholder="Initial interview notes, referral source, compliance details..."></textarea>
+      </div>
+      <div class="form-group span-2">
+        <label>General Floor Notes <span class="sub">(Visible to DJ & Floor Managers)</span></label>
+        <textarea rows="2" placeholder="Stage style, shift availability..."></textarea>
+      </div>
+    </div>
+
+    <!-- Bottom Actions Bar -->
+    <div style="padding:14px 20px; background:#f8fafc; border-top:1px solid #e2e8f0; display:flex; justify-content:flex-end; gap:10px;">
+      <button class="btn btn-secondary">Cancel</button>
+      <button class="btn btn-success">📲 Create IPE & Send Onboarding Link</button>
+    </div>
+  </div>
+
+
+  <!-- ==================== SCREEN 2: ADD IPE (ENABLE CONTRACTS = FALSE) ==================== -->
+  <h1>2. Add IPE Screen (Enable Contracts = FALSE — Legacy / Standard Mode)</h1>
+  
+  <div class="nav-tabs">
+    <div class="nav-tab">Cast Roles</div>
+    <div class="nav-tab">Cast Members</div>
+    <div class="nav-tab">Screen Designs</div>
+    <div class="nav-tab active">+ Add New IPE <span class="close-btn">✕</span></div>
+  </div>
+
+  <div class="screen-card">
+    <div class="card-header">
+      <div>
+        <span>Add New Entertainer (Direct Profile Creation)</span>
+        <span style="font-size:11px; margin-left:10px; background:#e2e8f0; color:#475569; padding:2px 8px; border-radius:4px;">Legacy Mode (Contracts Disabled)</span>
+      </div>
+      <div style="display:flex; gap:8px;">
+        <button class="btn btn-secondary btn-sm">Cancel</button>
+        <button class="btn btn-primary btn-sm">Save & Activate IPE</button>
+      </div>
+    </div>
+
+    <!-- SECTION 1: CORE IDENTITY & MANUAL STATUS SELECTION -->
+    <div class="section-title-bar">
+      <div class="section-title">👤 Section 1: Core Identity & Performance Status</div>
+      <span style="font-size:11px; color:#64748b;">Direct Manager Activation</span>
+    </div>
+
+    <div class="form-grid">
+      <div class="form-group">
+        <label>Club Location</label>
+        <input type="text" value="Hustler Club - NYC" disabled>
+      </div>
+      <div class="form-group">
+        <label>Entertainer ID <span class="sub">(Optional / Manual Input)</span></label>
+        <input type="text" placeholder="e.g., 8493">
+      </div>
+      <div class="form-group">
+        <label>Stage Name <span class="req">*</span></label>
+        <input type="text" placeholder="e.g., DIAMOND">
+      </div>
+      
+      <!-- Manual Status Toggle in Legacy Mode -->
+      <div class="form-group">
+        <label>Initial Performance Status <span class="req">*</span></label>
+        <div style="display:flex; gap:14px; margin-top:6px;">
+          <label style="font-size:13px; font-weight:normal; display:flex; align-items:center; gap:5px; cursor:pointer;">
+            <input type="radio" name="add_legacy_status" checked> <strong>Active</strong>
+          </label>
+          <label style="font-size:13px; font-weight:normal; display:flex; align-items:center; gap:5px; cursor:pointer;">
+            <input type="radio" name="add_legacy_status"> Inactive
+          </label>
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label>POS Terminal PIN <span class="sub">(Optional)</span></label>
+        <input type="password" placeholder="Assign 4–6 Digit PIN">
+      </div>
+      <div class="form-group">
+        <label>Performance Shift Set</label>
+        <select>
+          <option>Night Shift (Prime)</option>
+          <option>Lunch Hours (Day Shift)</option>
+        </select>
+      </div>
+
+      <div class="form-group span-2">
+        <label>Profile Photos <span class="sub">(Door & DJ)</span></label>
+        <div class="photo-upload-group">
+          <div class="photo-slot">📷 Door Photo</div>
+          <div class="photo-slot">🎧 DJ Photo</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- SECTION 2: CONTACT DETAILS -->
+    <div class="section-title-bar">
+      <div class="section-title">📄 Section 2: Contact Details & Residential Address</div>
+    </div>
+
+    <div class="form-grid">
+      <div class="form-group"><label>Legal First Name</label><input type="text" placeholder="First Name"></div>
+      <div class="form-group"><label>Middle Name</label><input type="text" placeholder="Middle Name"></div>
+      <div class="form-group"><label>Legal Last Name</label><input type="text" placeholder="Last Name"></div>
+      <div class="form-group"><label>Date of Birth</label><input type="date"></div>
+
+      <div class="form-group"><label>Cell Phone</label><input type="tel" placeholder="+1 (555) 000-0000"></div>
+      <div class="form-group"><label>Personal Email</label><input type="email" placeholder="email@gmail.com"></div>
+      <div class="form-group span-2"><label>Residential Address</label><input type="text" placeholder="Street Address"></div>
+    </div>
+
+    <!-- SECTION 3: GOVERNMENT ID & TAX CREDENTIALS -->
+    <div class="section-title-bar">
+      <div class="section-title">🪪 Section 3: Government Identification & Tax Information</div>
+    </div>
+
+    <div class="form-grid">
+      <div class="form-group"><label>Driver's License / ID #</label><input type="text" placeholder="e.g., T849201994"></div>
+      <div class="form-group"><label>ID State of Issuance</label><input type="text" placeholder="e.g., NY"></div>
+      <div class="form-group"><label>License Expiration Date</label><input type="date"></div>
+      <div class="form-group"><label>SSN / Tax ID</label><input type="password" placeholder="•••-••-••••"></div>
+    </div>
+    
+    <div class="verification-checkbox-card">
+        <div>
+          <label style="font-size:13px; font-weight:700; color:#166534; display:flex; align-items:center; gap:8px; cursor:pointer;">
+            <input type="checkbox" id="add_lic_verified" style="width:16px; height:16px; accent-color:#16a34a;">
+            <span>License / Government ID Inspected &amp; Verified On File (Lic. On File)</span>
+          </label>
+          <div style="font-size:11px; color:#15803d; margin-top:3px; padding-left:24px;">
+            Check this box if management has physically inspected and confirmed the entertainer's state ID credentials.
+          </div>
+        </div>
+      </div>
+
+    <!-- SECTION 4: DISABLED LEGAL SECTION -->
+    <div class="section-title-bar">
+      <div class="section-title" style="color:#94a3b8;">⚖️ Section 4: Legal & Contracts (Disabled)</div>
+      <span class="badge badge-disabled">FEATURE TURNED OFF</span>
+    </div>
+
+    <div class="disabled-legal-container">
+      <div class="disabled-banner">
+        <div style="font-size:18px; margin-bottom:4px;">🔒</div>
+        <strong style="font-size:13px; color:#0f172a;">Digital Contract Onboarding is Disabled for this Location</strong>
+        <p style="font-size:12px; color:#64748b; margin:6px 0 0 0;">
+          IPEs created here are saved directly without mobile form packages. To enforce digital leases and mandatory onboarding, enable <strong>Contracts</strong> in Location Settings.
+        </p>
+      </div>
+    </div>
+
+    <!-- SECTION 5: NOTES -->
+    <div class="section-title-bar">
+      <div class="section-title">📝 Section 5: Initial Notes</div>
+    </div>
+
+    <div class="form-grid">
+      <div class="form-group span-2"><label>Admin Notes</label><textarea rows="2" placeholder="Private management notes..."></textarea></div>
+      <div class="form-group span-2"><label>General Floor Notes</label><textarea rows="2" placeholder="Floor rotation notes..."></textarea></div>
+    </div>
+
+    <!-- Bottom Actions Bar -->
+    <div style="padding:14px 20px; background:#f8fafc; border-top:1px solid #e2e8f0; display:flex; justify-content:flex-end; gap:10px;">
+      <button class="btn btn-secondary">Cancel</button>
+      <button class="btn btn-primary">Save & Activate IPE</button>
+    </div>
+  </div>
+
+</body>
+</html>

@@ -1,0 +1,189 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Contracts & Packages Management</title>
+  <style>
+    * { box-sizing: border-box; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; }
+    body { background-color: #f1f5f9; padding: 24px; color: #1e293b; margin: 0; }
+    h1 { font-size: 18px; color: #0f172a; margin: 0 0 14px 0; text-transform: uppercase; letter-spacing: 0.5px; }
+
+    /* Top Navigation Tabs */
+    .nav-tabs { display: flex; gap: 4px; margin-bottom: 0; }
+    .nav-tab { padding: 8px 16px; background: #cbd5e1; border-radius: 6px 6px 0 0; font-size: 13px; font-weight: 600; color: #475569; border: 1px solid #cbd5e1; border-bottom: none; cursor: pointer; }
+    .nav-tab.active { background: #0f3460; color: #ffffff; border-color: #0f3460; display: flex; align-items: center; gap: 8px; }
+
+    /* Screen Card */
+    .screen-card { background: #ffffff; border: 1px solid #dbeafe; border-radius: 0 8px 8px 8px; box-shadow: 0 4px 12px rgba(0,0,0,0.05); margin-bottom: 35px; overflow: hidden; }
+    .card-header { background: #dbeafe; color: #1e3a8a; font-weight: 700; font-size: 14px; padding: 12px 20px; border-bottom: 1px solid #bfdbfe; display: flex; justify-content: space-between; align-items: center; }
+
+    /* Filter Bar */
+    .filter-bar { padding: 12px 20px; background: #ffffff; border-bottom: 1px solid #e2e8f0; display: flex; gap: 12px; align-items: center; flex-wrap: wrap; }
+
+    /* Table Styles */
+    table { width: 100%; border-collapse: collapse; text-align: left; font-size: 13px; }
+    th { background: #f8fafc; color: #475569; font-weight: 700; padding: 11px 14px; border-bottom: 1px solid #cbd5e1; }
+    td { padding: 12px 14px; border-bottom: 1px solid #e2e8f0; vertical-align: middle; }
+    tr.active-contract-row { background-color: #f0fdf4; border-left: 4px solid #16a34a; }
+    tr:hover { background-color: #f8fafc; }
+
+    /* Badges & Steps */
+    .badge { display: inline-flex; align-items: center; gap: 4px; padding: 3px 8px; border-radius: 9999px; font-size: 11px; font-weight: 700; }
+    .badge-active { background: #dcfce7; color: #15803d; }
+    .badge-archived { background: #f1f5f9; color: #64748b; }
+    .badge-draft { background: #fef3c7; color: #b45309; }
+
+    .step-pill-group { display: flex; flex-wrap: wrap; gap: 4px; }
+    .step-pill { background: #e0f2fe; color: #0369a1; padding: 2px 7px; border-radius: 4px; font-size: 11px; font-weight: 600; }
+    .step-pill.video { background: #ede9fe; color: #5b21b6; }
+    .step-pill.scan { background: #fef3c7; color: #92400e; }
+
+    /* Buttons */
+    .btn { padding: 7px 14px; border-radius: 5px; font-size: 12px; font-weight: 600; cursor: pointer; border: none; transition: 0.15s ease; }
+    .btn-primary { background: #0f3460; color: #ffffff; }
+    .btn-secondary { background: #ffffff; border: 1px solid #cbd5e1; color: #334155; }
+    .btn-danger { background: #fee2e2; color: #dc2626; border: 1px solid #fca5a5; }
+    .btn-danger:hover { background: #dc2626; color: #ffffff; }
+    .btn-sm { padding: 4px 8px; font-size: 11px; }
+
+    /* Notice Banner */
+    .info-banner { background: #eff6ff; border-bottom: 1px solid #dbeafe; padding: 10px 20px; font-size: 12px; color: #1e40af; display: flex; justify-content: space-between; align-items: center; }
+  </style>
+</head>
+<body>
+
+  <h1>Location Contracts & Legal Packages</h1>
+  
+  <div class="nav-tabs">
+    <div class="nav-tab">Zones</div>
+    <div class="nav-tab">Terminals</div>
+    <div class="nav-tab">Screen Designs</div>
+    <div class="nav-tab">Forms Repository</div>
+    <div class="nav-tab active">Contracts & Legal</div>
+  </div>
+
+  <div class="screen-card">
+    <div class="card-header">
+      <div>
+        <span>Active Contract Workflow: <strong>Hustler Club - NYC</strong></span>
+        <span style="font-size:11px; margin-left:10px; background:#16a34a; color:#ffffff; padding:2px 8px; border-radius:4px;">● Contracts Enabled</span>
+      </div>
+      <div style="display:flex; gap:8px;">
+        <button class="btn btn-primary btn-sm">+ Create New Contract Version</button>
+      </div>
+    </div>
+
+    <!-- Active Rule Banner -->
+    <div class="info-banner">
+      <span>ℹ️ Only <strong>one contract</strong> can be active per club. Publishing an update or replacement will automatically set all IPEs to <strong>Inactive</strong> until re-signed.</span>
+      <button class="btn btn-danger btn-sm" onclick="alert('Warning: This will immediately inactivate all active IPEs at this location.')">🚨 Inactivate All Active IPEs</button>
+    </div>
+
+    <!-- Filters & Search Bar -->
+    <div class="filter-bar">
+      <select style="font-size:12px; padding:6px 10px;">
+        <option>Location: Hustler Club - NYC (Current Context)</option>
+      </select>
+
+      <input type="text" placeholder="Search contract code / date..." style="font-size:12px; width:220px; padding:6px 10px; border:1px solid #cbd5e1; border-radius:4px;">
+
+      <div style="margin-left:auto; display:flex; gap:8px;">
+        <button class="btn btn-secondary btn-sm" onclick="alert('Navigating to Forms Repository...')">📋 Open Forms Repository</button>
+      </div>
+    </div>
+
+    <!-- Location Contracts Table -->
+    <table>
+      <thead>
+        <tr>
+          <th>Contract Identifier & Shift Tag</th>
+          <th>Type / Scope</th>
+          <th>Configured Steps & Tabs</th>
+          <th>Inactivity Performance Cutoff</th>
+          <th>Bound Active IPEs</th>
+          <th>Effective Date</th>
+          <th>Status</th>
+          <th style="text-align:right;">Actions</th>
+        </tr>
+      </thead>
+      <tbody>
+        
+        <!-- 1. ACTIVE CONTRACT (Current Venue Default) -->
+        <tr class="active-contract-row">
+          <td>
+            <strong style="font-size:14px; color:#0f3460;">CMSG-8-24-2026</strong><br>
+            <span style="color:#15803d; font-size:11px; font-weight:700;">Shift Report Tag: <code>@CMSG-8-24-2026</code></span>
+          </td>
+          <td><span class="badge" style="background:#e0f2fe; color:#0369a1;">Default Active Contract</span></td>
+          <td>
+            <div class="step-pill-group">
+              <span class="step-pill video">1. Orientation Video</span>
+              <span class="step-pill">2. PE Application</span>
+              <span class="step-pill">3. Tip Policy</span>
+              <span class="step-pill">4. Model Release (Witness)</span>
+              <span class="step-pill scan">5. ID & SSN Scans</span>
+            </div>
+          </td>
+          <td><strong>60 Days</strong> <small style="color:#64748b;">(Auto-expires if no shift)</small></td>
+          <td><strong style="color:#15803d;">142 IPEs Active</strong></td>
+          <td>Aug 24, 2026</td>
+          <td><span class="badge badge-active">● ACTIVE</span></td>
+          <td style="text-align:right; white-space:nowrap;">
+            <button class="btn btn-secondary btn-sm" style="background:#e0f2fe; color:#0369a1; border-color:#bae6fd; font-weight:700;">✏️ Edit Tabs & Forms</button>
+            <button class="btn btn-secondary btn-sm">Preview Flow</button>
+          </td>
+        </tr>
+
+        <!-- 2. DRAFT VERSION (Under Revision) -->
+        <tr style="background:#fafafa;">
+          <td>
+            <strong>CMSG-DRAFT-2027</strong><br>
+            <span style="color:#64748b; font-size:11px;">Draft Amendment</span>
+          </td>
+          <td><span class="badge" style="background:#fef3c7; color:#92400e;">Draft Version</span></td>
+          <td>
+            <div class="step-pill-group">
+              <span class="step-pill video">1. Updated Video</span>
+              <span class="step-pill">2. 2027 Lease Matrix</span>
+              <span class="step-pill">3. Model Release</span>
+            </div>
+          </td>
+          <td><strong>60 Days</strong></td>
+          <td><span style="color:#64748b;">0 (Not Published)</span></td>
+          <td>--</td>
+          <td><span class="badge badge-draft">● DRAFT</span></td>
+          <td style="text-align:right; white-space:nowrap;">
+            <button class="btn btn-secondary btn-sm">✏️ Edit Draft</button>
+            <button class="btn btn-primary btn-sm" style="background:#16a34a;" onclick="alert('Publishing will make this the active contract and inactivate all 142 IPEs until they re-sign.')">Publish & Replace Active</button>
+          </td>
+        </tr>
+
+        <!-- 3. ARCHIVED / PREVIOUS CONTRACT -->
+        <tr style="background:#f8fafc;">
+          <td>
+            <strong>CMSG-5-09-2025</strong><br>
+            <span style="color:#64748b; font-size:11px;">Historical Report Tag: <code>@CMSG-5-09-2025</code></span>
+          </td>
+          <td><span class="badge" style="background:#e2e8f0; color:#475569;">Replaced Version</span></td>
+          <td>
+            <div class="step-pill-group">
+              <span class="step-pill video">1. Intro Video</span>
+              <span class="step-pill">2. 2025 Standard Lease</span>
+              <span class="step-pill scan">3. ID Upload</span>
+            </div>
+          </td>
+          <td>60 Days</td>
+          <td><span style="color:#64748b;">0 (All Migrated)</span></td>
+          <td>May 09, 2025</td>
+          <td><span class="badge badge-archived">ARCHIVED</span></td>
+          <td style="text-align:right; white-space:nowrap;">
+            <button class="btn btn-secondary btn-sm">View Archive</button>
+          </td>
+        </tr>
+
+      </tbody>
+    </table>
+  </div>
+
+</body>
+</html>

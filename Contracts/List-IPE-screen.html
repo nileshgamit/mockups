@@ -1,0 +1,407 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Main IPE List - Single Location & Contract Tracking</title>
+  <style>
+    * { box-sizing: border-box; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; }
+    body { background-color: #f1f5f9; padding: 24px; color: #1e293b; margin: 0; }
+    h1 { font-size: 18px; color: #0f172a; margin: 0 0 14px 0; text-transform: uppercase; letter-spacing: 0.5px; }
+
+    /* Top App Tabs */
+    .nav-tabs { display: flex; gap: 4px; margin-bottom: 0; }
+    .nav-tab { padding: 8px 16px; background: #cbd5e1; border-radius: 6px 6px 0 0; font-size: 13px; font-weight: 600; color: #475569; border: 1px solid #cbd5e1; border-bottom: none; cursor: pointer; }
+    .nav-tab.active { background: #0f3460; color: #ffffff; border-color: #0f3460; display: flex; align-items: center; gap: 8px; }
+
+    /* Screen Card */
+    .screen-card { background: #ffffff; border: 1px solid #dbeafe; border-radius: 0 8px 8px 8px; box-shadow: 0 4px 12px rgba(0,0,0,0.05); margin-bottom: 35px; overflow: hidden; }
+    .card-header { background: #dbeafe; color: #1e3a8a; font-weight: 700; font-size: 14px; padding: 12px 20px; border-bottom: 1px solid #bfdbfe; display: flex; justify-content: space-between; align-items: center; }
+
+    /* Filter Bar */
+    .filter-bar { padding: 12px 20px; background: #ffffff; border-bottom: 1px solid #e2e8f0; display: flex; gap: 12px; align-items: center; flex-wrap: wrap; }
+
+    /* Table Styles */
+    table { width: 100%; border-collapse: collapse; text-align: left; font-size: 13px; }
+    th { background: #f8fafc; color: #475569; font-weight: 700; padding: 11px 14px; border-bottom: 1px solid #cbd5e1; }
+    td { padding: 11px 14px; border-bottom: 1px solid #e2e8f0; vertical-align: middle; }
+    tr.main-row:hover { background-color: #f8fafc; }
+    tr.is-expanded { background-color: #f0f7ff !important; }
+
+    /* Badges & Shift Tags */
+    .badge { display: inline-flex; align-items: center; gap: 4px; padding: 3px 8px; border-radius: 9999px; font-size: 11px; font-weight: 700; white-space: nowrap; }
+    .badge-active { background: #dcfce7; color: #15803d; }
+    .badge-pending { background: #fef3c7; color: #b45309; }
+    .badge-expired { background: #fee2e2; color: #991b1b; }
+    
+    .badge-shift { display: inline-flex; align-items: center; padding: 3px 8px; border-radius: 4px; font-size: 11px; font-weight: 600; }
+    .badge-onstage { background: #e0f2fe; color: #0369a1; border: 1px solid #bae6fd; }
+    .badge-offstage { background: #f1f5f9; color: #64748b; border: 1px solid #cbd5e1; }
+    .badge-notchecked { background: #fef2f2; color: #991b1b; border: 1px solid #fecaca; }
+
+    /* Buttons */
+    .btn { padding: 7px 14px; border-radius: 5px; font-size: 12px; font-weight: 600; cursor: pointer; border: none; transition: 0.15s ease; }
+    .btn-primary { background: #0f3460; color: #ffffff; }
+    .btn-secondary { background: #ffffff; border: 1px solid #cbd5e1; color: #334155; }
+    .btn-danger { background: #fee2e2; color: #dc2626; border: 1px solid #fca5a5; }
+    .btn-sm { padding: 4px 8px; font-size: 11px; }
+
+    /* Expand / Collapse Button */
+    .toggle-btn { width: 22px; height: 22px; display: inline-flex; align-items: center; justify-content: center; border-radius: 4px; background: #e0f2fe; color: #0369a1; font-weight: bold; cursor: pointer; border: 1px solid #bae6fd; font-size: 14px; user-select: none; }
+    .toggle-btn.open { background: #0f3460; color: #ffffff; border-color: #0f3460; }
+
+    /* Nested Detail Container */
+    .nested-container { padding: 14px 20px 18px 46px; background: #f8fafc; border-bottom: 2px solid #cbd5e1; }
+    .nested-grid { display: grid; grid-template-columns: 2fr 1fr 1fr 1fr; gap: 14px; background: #ffffff; padding: 14px; border-radius: 6px; border: 1px solid #cbd5e1; margin-bottom: 12px; }
+    .nested-title { font-size: 11px; font-weight: 700; color: #64748b; text-transform: uppercase; margin-bottom: 4px; }
+    .nested-val { font-size: 13px; font-weight: 600; color: #1e293b; }
+
+    .step-pill-strip { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px; }
+    .step-pill { padding: 2px 7px; border-radius: 4px; font-size: 11px; font-weight: 600; }
+    .step-done { background: #dcfce7; color: #15803d; border: 1px solid #bbf7d0; }
+    .step-wait { background: #fffbeb; color: #b45309; border: 1px solid #fde68a; }
+
+    .link-action { color: #0284c7; font-weight: 600; text-decoration: none; font-size: 11px; cursor: pointer; }
+    .link-action:hover { text-decoration: underline; }
+
+    /* Modal Styles */
+    .modal-overlay { position: fixed; inset: 0; background: rgba(0,0,0,0.6); display: none; align-items: center; justify-content: center; z-index: 200; }
+    .modal-box { background: #ffffff; border-radius: 8px; padding: 24px; width: 92%; max-width: 780px; max-height: 85vh; overflow-y: auto; box-shadow: 0 16px 40px rgba(0,0,0,0.3); }
+    .modal-header { display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid #e2e8f0; padding-bottom: 12px; margin-bottom: 16px; }
+    .actor-tag { display: inline-block; padding: 2px 6px; border-radius: 4px; font-size: 10px; font-weight: 700; }
+    .actor-admin { background: #e0e7ff; color: #3730a3; }
+    .actor-ipe { background: #fef3c7; color: #92400e; }
+    .actor-system { background: #f1f5f9; color: #475569; }
+  </style>
+</head>
+<body>
+
+  <h1>Main IPE List (Single Location Context & Contract Compliance)</h1>
+  
+  <div class="nav-tabs">
+    <div class="nav-tab">Cast Roles</div>
+    <div class="nav-tab">Cast Members</div>
+    <div class="nav-tab active">IPEs (Entertainers)</div>
+    <div class="nav-tab">Screen Designs</div>
+  </div>
+
+  <div class="screen-card">
+    <div class="card-header">
+      <div>
+        <span>Entertainer Roster & Performance Eligibility: <strong>Hustler Club - NYC</strong></span>
+        <span style="font-size:11px; margin-left:10px; background:#1e3a8a; color:#bfdbfe; padding:2px 8px; border-radius:4px;">Contracts Enforced (60-Day Expiry)</span>
+      </div>
+      <button class="btn btn-primary btn-sm" onclick="alert('Navigating to Add IPE screen...')">+ Add New IPE</button>
+    </div>
+
+    <!-- Filters Bar -->
+    <div class="filter-bar">
+      <select style="font-size:12px; padding:6px 10px;">
+        <option>Location: Hustler Club - NYC (Current Context)</option>
+      </select>
+
+      <select style="font-size:12px; padding:6px 10px;">
+        <option>Contract Status: All</option>
+        <option>Active Contracts Only</option>
+        <option>Pending Onboarding / Renewal</option>
+        <option>Expired / Inactive</option>
+      </select>
+
+      <select style="font-size:12px; padding:6px 10px;">
+        <option>Shift Floor Status: All</option>
+        <option>Checked In / On Stage</option>
+        <option>Checked In / Off Stage</option>
+        <option>Not Checked In</option>
+      </select>
+
+      <input type="text" placeholder="Search Stage Name, ID, Phone..." style="font-size:12px; width:220px; padding:6px 10px; border:1px solid #cbd5e1; border-radius:4px;">
+      
+      <div style="margin-left:auto; display:flex; gap:8px;">
+        <button class="btn btn-secondary btn-sm" style="color:#dc2626; border-color:#fca5a5;" onclick="alert('Warning: This will inactivate selected IPEs and require new contract signatures.')">Bulk Inactivate Selected</button>
+      </div>
+    </div>
+
+    <!-- Main Table -->
+    <table>
+      <thead>
+        <tr>
+          <th style="width: 24px;"></th>
+          <th style="width: 24px;"><input type="checkbox"></th>
+          <th>ID</th>
+          <th>Stage Name ✏️</th>
+          <th>Legal Name</th>
+          <th>Floor Shift Status</th>
+          <th>Last Performance Logged</th>
+          <th>Current Contract Status</th>
+          <th>Balance Due</th>
+          <th style="text-align:right;">Actions</th>
+        </tr>
+      </thead>
+      <tbody>
+        
+        <!-- ROW 1: EXPANDED OPEN (-) - ACTIVE IPE -->
+        <tr class="main-row is-expanded" id="row-1">
+          <td><div class="toggle-btn open" onclick="toggleDetail('row-1', 'sub-1', this)">−</div></td>
+          <td><input type="checkbox"></td>
+          <td><code>8195</code></td>
+          <td><strong>VIXEN</strong></td>
+          <td>KIMASA TARLUE</td>
+          <td><span class="badge-shift badge-onstage">● On Stage</span></td>
+          <td>8/6/2026 10:26 PM</td>
+          <td>
+            <span class="badge badge-active">● ACTIVE</span>
+            <small style="color:#64748b; margin-left:4px;">(CMSG-8-24-2026)</small>
+          </td>
+          <td><strong>$0.00</strong></td>
+          <td style="text-align:right; white-space:nowrap;">
+            <button class="btn btn-secondary btn-sm" onclick="alert('Navigating to Edit IPE screen...')">Edit IPE</button>
+          </td>
+        </tr>
+
+        <!-- ROW 1: NESTED CONTRACT BREAKDOWN -->
+        <tr id="sub-1">
+          <td colspan="10" style="padding:0;">
+            <div class="nested-container">
+              <div class="nested-grid">
+                <div>
+                  <div class="nested-title">Active Contract & Package</div>
+                  <div class="nested-val">CMSG-8-24-2026 (100% Executed)</div>
+                  <div class="step-pill-strip">
+                    <span class="step-pill step-done">✓ Video (Override)</span>
+                    <span class="step-pill step-done">✓ PE Application</span>
+                    <span class="step-pill step-done">✓ Tip Policy</span>
+                    <span class="step-pill step-done">✓ Model Release</span>
+                    <span class="step-pill step-done">✓ ID & SSN Scanned</span>
+                  </div>
+                </div>
+                <div>
+                  <div class="nested-title">Contract Execution Details</div>
+                  <div style="font-size:12px; color:#334155;">
+                    Initiated: <strong>Nicholas M.</strong><br>
+                    Witnessed: <strong>Nicholas M.</strong><br>
+                    Date: <strong>08/24/2026</strong>
+                  </div>
+                </div>
+                <div>
+                  <div class="nested-title">Inactivity Cutoff Tracker</div>
+                  <div style="font-size:12px;">
+                    <span style="color:#15803d; font-weight:700;">Active (42 Days Left)</span><br>
+                    <span style="color:#64748b; font-size:11px;">Rule: 60 Days without shift</span>
+                  </div>
+                </div>
+                <div style="text-align:right; display:flex; flex-direction:column; gap:6px; justify-content:center;">
+                  <button class="btn btn-secondary btn-sm" style="background:#e0f2fe; color:#0369a1; border-color:#bae6fd;" onclick="openAuditModal('CMSG-8-24-2026', 'VIXEN (ID: 8195)')">🔍 View Contract Audit</button>
+                  <button class="btn btn-secondary btn-sm">⬇️ Download Signed PDF</button>
+                </div>
+              </div>
+            </div>
+          </td>
+        </tr>
+
+        <!-- ROW 2: PENDING ONBOARDING IPE -->
+        <tr class="main-row" id="row-2">
+          <td><div class="toggle-btn" onclick="toggleDetail('row-2', 'sub-2', this)">+</div></td>
+          <td><input type="checkbox"></td>
+          <td><code>3778</code></td>
+          <td><strong>NADIA</strong></td>
+          <td>NADIA NADIA</td>
+          <td><span class="badge-shift badge-notchecked">Not Checked In</span></td>
+          <td><em>No Performance Logged</em></td>
+          <td>
+            <span class="badge badge-pending">⏳ PENDING (2/6 Steps)</span>
+          </td>
+          <td>$0.00</td>
+          <td style="text-align:right; white-space:nowrap;">
+            <button class="btn btn-secondary btn-sm">Edit IPE</button>
+          </td>
+        </tr>
+
+        <!-- ROW 2: NESTED PENDING DETAILS -->
+        <tr id="sub-2" style="display:none;">
+          <td colspan="10" style="padding:0;">
+            <div class="nested-container">
+              <div class="nested-grid">
+                <div>
+                  <div class="nested-title">Pending Contract Package</div>
+                  <div class="nested-val" style="color:#b45309;">CMSG-8-24-2026 (Awaiting Completion)</div>
+                  <div class="step-pill-strip">
+                    <span class="step-pill step-done">✓ Video</span>
+                    <span class="step-pill step-done">✓ PE Application</span>
+                    <span class="step-pill step-wait">⏳ Tip Policy</span>
+                    <span class="step-pill step-wait">⏳ Model Release</span>
+                    <span class="step-pill step-wait">⏳ ID Scans</span>
+                  </div>
+                </div>
+                <div>
+                  <div class="nested-title">Dispatch Metadata</div>
+                  <div style="font-size:12px; color:#334155;">
+                    Dispatched By: <strong>Nicholas M.</strong><br>
+                    Sent: <strong>08/25/2026 10:14 AM</strong><br>
+                    SMS Link: <strong>+1 (555) 345-9876</strong>
+                  </div>
+                </div>
+                <div>
+                  <div class="nested-title">POS Check-In Status</div>
+                  <div style="font-size:12px;">
+                    <span style="color:#dc2626; font-weight:700;">🔒 Blocked</span><br>
+                    <span style="color:#64748b; font-size:11px;">Cannot perform until complete</span>
+                  </div>
+                </div>
+                <div style="text-align:right; display:flex; flex-direction:column; gap:6px; justify-content:center;">
+                  <button class="btn btn-secondary btn-sm" style="color:#d97706; border-color:#fde68a;">📲 Resend Mobile SMS</button>
+                  <button class="btn btn-secondary btn-sm" onclick="openAuditModal('CMSG-8-24-2026 (Draft)', 'NADIA (ID: 3778)')">🔍 View Partial Audit</button>
+                </div>
+              </div>
+            </div>
+          </td>
+        </tr>
+
+        <!-- ROW 3: EXPIRED IPE -->
+        <tr class="main-row" id="row-3">
+          <td><div class="toggle-btn" onclick="toggleDetail('row-3', 'sub-3', this)">+</div></td>
+          <td><input type="checkbox"></td>
+          <td><code>4200</code></td>
+          <td><strong>MARISSA</strong></td>
+          <td>MARISSA JOHNSON</td>
+          <td><span class="badge-shift badge-notchecked">Not Checked In</span></td>
+          <td>6/10/2026 09:15 PM</td>
+          <td>
+            <span class="badge badge-expired">● EXPIRED (&gt; 60 Days)</span>
+          </td>
+          <td><span style="color:#dc2626; font-weight:bold;">$60.00</span></td>
+          <td style="text-align:right; white-space:nowrap;">
+            <button class="btn btn-secondary btn-sm">Edit IPE</button>
+          </td>
+        </tr>
+
+        <!-- ROW 3: NESTED EXPIRED DETAILS -->
+        <tr id="sub-3" style="display:none;">
+          <td colspan="10" style="padding:0;">
+            <div class="nested-container">
+              <div class="nested-grid">
+                <div>
+                  <div class="nested-title">Contract Expiration Summary</div>
+                  <div class="nested-val" style="color:#dc2626;">Expired via Inactivity Cron Rule</div>
+                  <p style="font-size:11px; color:#64748b; margin:4px 0 0 0;">Last performance logged was over 60 days ago. Contract auto-deactivated on Aug 10, 2026.</p>
+                </div>
+                <div>
+                  <div class="nested-title">Previous Contract</div>
+                  <div style="font-size:12px; color:#334155;">
+                    Version: <code>CMSG-5-09-2025</code><br>
+                    Executed: <strong>05/09/2025</strong>
+                  </div>
+                </div>
+                <div>
+                  <div class="nested-title">Unpaid Floor Rent</div>
+                  <div style="font-size:12px;">
+                    <span style="color:#dc2626; font-weight:700;">$60.00 Due</span><br>
+                    <span style="color:#64748b; font-size:11px;">Must collect before new shift</span>
+                  </div>
+                </div>
+                <div style="text-align:right; display:flex; flex-direction:column; gap:6px; justify-content:center;">
+                  <button class="btn btn-secondary btn-sm" style="color:#0284c7; border-color:#bae6fd;">🔄 Re-Sign New Packet</button>
+                  <button class="btn btn-secondary btn-sm" onclick="openAuditModal('CMSG-5-09-2025', 'MARISSA (ID: 4200)')">🔍 View Past Audit</button>
+                </div>
+              </div>
+            </div>
+          </td>
+        </tr>
+
+      </tbody>
+    </table>
+  </div>
+
+  <!-- ==================== POPUP MODAL: CONTRACT AUDIT TRAIL ==================== -->
+  <div class="modal-overlay" id="contractAuditModal">
+    <div class="modal-box">
+      <div class="modal-header">
+        <div>
+          <strong style="font-size:15px; color:#0f172a;" id="modalContractTitle">Contract Audit Ledger</strong><br>
+          <span style="font-size:12px; color:#64748b;" id="modalContractSub">Entertainer Details</span>
+        </div>
+        <button class="btn btn-secondary btn-sm" onclick="closeAuditModal()">✕ Close</button>
+      </div>
+
+      <div style="margin-bottom:14px; display:flex; justify-content:space-between; align-items:center;">
+        <span style="font-size:12px; color:#334155;">Showing immutable compliance trail:</span>
+        <button class="btn btn-secondary btn-sm">Export CSV</button>
+      </div>
+
+      <table>
+        <thead>
+          <tr>
+            <th>Timestamp (EST)</th>
+            <th>Lifecycle Event</th>
+            <th>Actor</th>
+            <th>Role</th>
+            <th>IP Address</th>
+            <th>Details & Metadata</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><strong>08/24/2026 10:26 PM</strong></td>
+            <td><strong style="color:#15803d;">Contract 100% Executed</strong></td>
+            <td>System Auto-Rule</td>
+            <td><span class="actor-tag actor-system">SYSTEM</span></td>
+            <td><code>10.0.4.12</code></td>
+            <td>All steps + Witness verified. POS check-in enabled[cite: 1].</td>
+          </tr>
+          <tr>
+            <td><strong>08/24/2026 10:24 PM</strong></td>
+            <td><strong style="color:#3730a3;">Witness Counter-Signed</strong></td>
+            <td>Nicholas M.</td>
+            <td><span class="actor-tag actor-admin">ADMIN MGR</span></td>
+            <td><code>192.168.1.55</code></td>
+            <td>Manager counter-signed Model Release[cite: 1].</td>
+          </tr>
+          <tr>
+            <td><strong>08/24/2026 10:14 PM</strong></td>
+            <td><strong style="color:#854d0e;">Video Skip Override</strong></td>
+            <td>Nicholas M.</td>
+            <td><span class="actor-tag actor-admin">ADMIN MGR</span></td>
+            <td><code>172.56.21.89</code></td>
+            <td>Manager credentials authorized skip video[cite: 1].</td>
+          </tr>
+          <tr>
+            <td><strong>08/24/2026 10:10 PM</strong></td>
+            <td><strong>Link Dispatched</strong></td>
+            <td>Nicholas M.</td>
+            <td><span class="actor-tag actor-admin">ADMIN MGR</span></td>
+            <td><code>192.168.1.55</code></td>
+            <td>SMS sent to entertainer mobile device[cite: 1].</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <script>
+    function toggleDetail(rowId, subRowId, btn) {
+      const row = document.getElementById(rowId);
+      const subRow = document.getElementById(subRowId);
+      if (subRow.style.display === 'none' || subRow.style.display === '') {
+        subRow.style.display = 'table-row';
+        row.classList.add('is-expanded');
+        btn.classList.add('open');
+        btn.innerText = '−';
+      } else {
+        subRow.style.display = 'none';
+        row.classList.remove('is-expanded');
+        btn.classList.remove('open');
+        btn.innerText = '+';
+      }
+    }
+
+    function openAuditModal(contractId, ipeDetails) {
+      document.getElementById('modalContractTitle').innerText = `Contract Audit Ledger: ${contractId}`;
+      document.getElementById('modalContractSub').innerText = `${ipeDetails} • Location: Hustler Club - NYC`;
+      document.getElementById('contractAuditModal').style.display = 'flex';
+    }
+
+    function closeAuditModal() {
+      document.getElementById('contractAuditModal').style.display = 'none';
+    }
+  </script>
+
+</body>
+</html>
